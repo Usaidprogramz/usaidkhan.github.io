@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330">
+  <title>Customers per spending profile</title>
+  <desc>Among 1,189 customers, 441 were in the higher-spend profile and 748 in the lower-spend profile. Profiles describe transactions, not loyalty.</desc>
+  <rect width="640" height="330" fill="#0e1c30"/>
+  <rect x="24" y="24" width="592" height="282" rx="20" fill="#14263d" stroke="#334e67"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="52" y="66" fill="#78dcfa" font-size="16" font-weight="650" letter-spacing="1.5">DECODELABS · RETAIL ORDERS</text>
+    <text x="52" y="107" fill="#f3f8fc" font-size="29" font-weight="700">Customers per spending profile</text>
+    <text x="52" y="148" fill="#e6edf8" font-size="19">Higher-spend profile</text>
+    <text x="587" y="148" text-anchor="end" fill="#f3f8fc" font-size="19" font-weight="700">441</text>
+    <rect x="52" y="161" width="535" height="14" rx="7" fill="#263951"/>
+    <rect x="52" y="161" width="198.5" height="14" rx="7" fill="#83f5c0"/>
+    <text x="52" y="211" fill="#e6edf8" font-size="19">Lower-spend profile</text>
+    <text x="587" y="211" text-anchor="end" fill="#f3f8fc" font-size="19" font-weight="700">748</text>
+    <rect x="52" y="224" width="535" height="14" rx="7" fill="#263951"/>
+    <rect x="52" y="224" width="336.5" height="14" rx="7" fill="#73c8f8"/>
+    <text x="52" y="276" fill="#c1cfe0" font-size="17">Bar length = share of 1,189 customers</text>
+  </g>
+</svg>

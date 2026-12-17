@@ -17,25 +17,25 @@
     <!-- Open Graph / Social Media -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://usaidprogramz.github.io/usaidkhan.github.io/" />
-    <meta property="og:title" content="Muhammad Usaid | Data Analyst" />
+    <meta property="og:title" content="Muhammad Usaid | Junior Data Analyst" />
     <meta
       property="og:description"
       content="Data Analyst specializing in Python, SQL, statistical analysis, and data visualization. Turning raw data into actionable insights."
     />
-    <meta property="og:image" content="./assets/usaid's-img.png" />
+    <meta property="og:image" content="https://usaidprogramz.github.io/usaidkhan.github.io/assets/usaid%27s-img.PNG" />
     <meta property="og:image:alt" content="Muhammad Usaid - Data Analyst" />
     <meta property="og:site_name" content="Muhammad Usaid Portfolio" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Muhammad Usaid | Data Analyst" />
+    <meta name="twitter:title" content="Muhammad Usaid | Junior Data Analyst" />
     <meta
       name="twitter:description"
       content="Data Analyst specializing in Python, SQL, statistical analysis, and data visualization."
     />
-    <meta name="twitter:image" content="./assets/usaid's-img.png" />
+    <meta name="twitter:image" content="https://usaidprogramz.github.io/usaidkhan.github.io/assets/usaid%27s-img.PNG" />
 
-    <title>Muhammad Usaid | Data Analyst</title>
+    <title>Muhammad Usaid | Junior Data Analyst</title>
     <link rel="icon" href="./assets/webpage-logo.png" />
     <link rel="canonical" href="https://usaidprogramz.github.io/usaidkhan.github.io/" />
 
@@ -54,17 +54,10 @@
       referrerpolicy="no-referrer"
     />
 
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=3" />
   </head>
   <body>
-    <!-- Loading Screen -->
-    <div class="loader" role="status" aria-label="Loading portfolio">
-      <div class="dots" aria-hidden="true">
-        <div class="dot"></div>
-        <div class="dot"></div>
-        <div class="dot"></div>
-      </div>
-    </div>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <!-- Site Header -->
     <header class="header" role="banner">
@@ -78,64 +71,100 @@
         <div class="top-actions">
           <a
             href="Muhammad_Usaid_CV.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
+            download
             class="header-cv magnetic-btn"
-            aria-label="Download Muhammad Usaid's CV (opens in new tab)"
+            aria-label="Download Muhammad Usaid's CV"
             title="Muhammad Usaid's CV"
           >
             <span class="download-btn">Download CV</span>
             <span class="download-icon" aria-hidden="true">
-              <i class="fa-solid fa-download"></i>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>
             </span>
           </a>
           <button
             class="mode-toggle"
             id="mode-toggle"
             aria-label="Toggle between light and dark theme"
+            aria-pressed="false"
             title="Toggle theme"
           >
-            <i class="fa-solid fa-sun" id="mode-icon" aria-hidden="true"></i>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20.2 15.3A8.6 8.6 0 0 1 8.7 3.8a8.6 8.6 0 1 0 11.5 11.5Z"/></svg>
           </button>
         </div>
       </nav>
     </header>
 
     <!-- Main Content -->
-    <main class="main" id="main-content">
-      <!-- Hero / Introduction Section -->
+    <main class="main" id="main-content" tabindex="-1">
+      <!-- Introduction -->
       <section class="introduction" aria-labelledby="hero-name">
-        <img
-          src="./assets/usaid's-img.PNG"
-          alt="Muhammad Usaid, Data Analyst — professional headshot"
-          class="profile-photo parallax-element"
-          width="200"
-          height="200"
-          data-aos="zoom-in"
-          data-aos-delay="1000"
-        />
-        <h1
-          class="name"
-          id="hero-name"
-          data-aos="fade-up"
-          data-aos-delay="1100"
-        >
-          Muhammad Usaid
-        </h1>
-        <h2 class="profession" data-aos="fade-up" data-aos-delay="1200">
-          Data Analyst
-        </h2>
-        <p class="description" data-aos="fade-up" data-aos-delay="1300">
-I am a Data Analyst with a strong foundation in Python programming and a passion for turning raw data into actionable insights.
-Skilled in data cleaning, exploratory data analysis, statistical analysis, and building clear, compelling visualizations
-that support data-driven decision-making.
+        <img src="./assets/usaid's-img.PNG" alt="Portrait of Muhammad Usaid"
+             class="profile-photo" width="200" height="200" />
+        <p class="hero-eyebrow">Data analytics portfolio</p>
+        <h1 class="name" id="hero-name">Muhammad Usaid</h1>
+        <h2 class="profession">Junior Data Analyst <span aria-hidden="true">·</span> Python, SQL &amp; Power BI</h2>
+        <p class="description">I’m a computer science student. I use Python and SQL to clean and analyze data, and I turn the results into charts and reports. My projects show how I test my assumptions and explain what the data can and can’t tell us.</p>
+        <div class="hero-actions">
+          <a href="#projects-heading" class="portfolio-cta portfolio-cta-primary">View projects</a>
+          <a href="Muhammad_Usaid_CV.pdf" class="portfolio-cta" download>Download CV</a>
+        </div>
+      </section>
 
-Experienced with Pandas, NumPy, and SQL for working with data, and with Matplotlib, Seaborn, and Power BI for
-communicating findings to both technical and non-technical audiences. Focused on accuracy, process automation,
-and telling a clear story with every dataset.
-          <br /><br />
-          Let's turn your data into decisions!
-        </p>
+      <!-- Selected Projects -->
+      <section class="projects-showcase" aria-labelledby="projects-heading">
+        <h3 id="projects-heading" tabindex="-1">Selected projects</h3>
+        <div class="projects-grid">
+          <article class="project-card project-featured" aria-labelledby="project-0">
+            <div class="project-art"><img src="assets/customer-segmentation.svg" alt="Customers per profile: 441 higher-spend and 748 lower-spend." class="project-img" loading="lazy" width="640" height="330" /></div>
+            <div class="project-copy">
+              <p class="project-eyebrow">Featured data science case study</p>
+              <h4 class="project-title" id="project-0">Customer Segmentation</h4>
+              <p class="project-description">I found that repeat purchases were distorting the clusters. I revised the Python pipeline so the profiles describe spending patterns, not customer loyalty.</p>
+              <p class="project-tag">Python · pandas · scikit-learn · Visualization</p>
+              <a class="project-link" href="https://github.com/Usaidprogramz/DecodeLabs-Internship/tree/main/DecodeLabs_Project_3_Customer_Segmentation" aria-label="View Customer Segmentation on GitHub">View on GitHub <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+          <article class="project-card" aria-labelledby="project-1">
+            <div class="project-art"><img src="assets/fitvision-ai.svg" alt="" class="project-img" loading="lazy" width="640" height="280" /></div>
+            <div class="project-copy">
+              <p class="project-eyebrow">Final-year project · In progress</p>
+              <h4 class="project-title" id="project-1">FitVision-AI</h4>
+              <p class="project-description">A desktop webcam prototype that counts curls, push-ups, and squats using pose landmarks and joint angles. Automated checks pass; live webcam evaluation is pending.</p>
+              <p class="project-tag">Python · OpenCV · MediaPipe</p>
+              <a class="project-link" href="https://github.com/Usaidprogramz/FitVision-AI/tree/repair/fitvision-stabilization" aria-label="View FitVision-AI on GitHub">View on GitHub <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+          <article class="project-card" aria-labelledby="project-2">
+            <div class="project-art"><img src="assets/advanced-eda.svg" alt="" class="project-img" loading="lazy" width="640" height="280" /></div>
+            <div class="project-copy">
+              <p class="project-eyebrow">DecodeLabs internship project</p>
+              <h4 class="project-title" id="project-2">Advanced EDA &amp; Feature Engineering</h4>
+              <p class="project-description">Prepared a 1,200-order retail dataset for analysis by handling missing values and outliers, then adding seven derived features.</p>
+              <p class="project-tag">Python · pandas · Exploratory data analysis</p>
+              <a class="project-link" href="https://github.com/Usaidprogramz/DecodeLabs-Internship/tree/main/DecodeLabs_Project_1_Advanced_EDA_Feature_Engineering" aria-label="View Advanced EDA &amp; Feature Engineering on GitHub">View on GitHub <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+          <article class="project-card" aria-labelledby="project-3">
+            <div class="project-art"><img src="assets/fraud-detection.svg" alt="" class="project-img" loading="lazy" width="640" height="280" /></div>
+            <div class="project-copy">
+              <p class="project-eyebrow">DecodeLabs internship project</p>
+              <h4 class="project-title" id="project-3">Fraud Detection Pipeline (Proxy Labels)</h4>
+              <p class="project-description">Compared logistic regression and random forest on an imbalanced dataset. Returns and cancellations were proxy labels, not confirmed fraud.</p>
+              <p class="project-tag">Python · scikit-learn · Classification</p>
+              <a class="project-link" href="https://github.com/Usaidprogramz/DecodeLabs-Internship/tree/main/DecodeLabs_Project2_Fraud_Detection" aria-label="View Fraud Detection Pipeline (Proxy Labels) on GitHub">View on GitHub <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+          <article class="project-card" aria-labelledby="project-4">
+            <div class="project-art"><img src="assets/numpy-linear-regression.svg" alt="" class="project-img" loading="lazy" width="640" height="280" /></div>
+            <div class="project-copy">
+              <p class="project-eyebrow">Numerical computing project</p>
+              <h4 class="project-title" id="project-4">NumPy Linear Regression</h4>
+              <p class="project-description">Implemented linear regression from scratch with NumPy, including feature scaling, gradient descent, and model evaluation.</p>
+              <p class="project-tag">Python · NumPy · Regression</p>
+              <a class="project-link" href="https://github.com/Usaidprogramz/Data-Science-Projects/tree/main/NumPy%20Linear%20Regression%20project" aria-label="View NumPy Linear Regression on GitHub">View on GitHub <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        </div>
       </section>
 
       <!-- Skills & Expertise Section -->
@@ -319,64 +348,18 @@ and telling a clear story with every dataset.
         </div>
       </section>
 
-      <!-- Contact / CTA Section -->
-      <section class="contact" aria-labelledby="contact-heading">
-        <h3 id="contact-heading" class="sr-only">Contact Muhammad Usaid</h3>
-        <a
-          class="mail magnetic-btn"
-          href="mailto:idavidkhann@gmail.com"
-          data-aos="zoom-in"
-          data-aos-delay="100"
-          aria-label="Request a service from Muhammad Usaid via email"
-          >Request Service</a
-        >
-      </section>
-
-      <!-- Project Showcase Section -->
-      <section class="projects-showcase" aria-labelledby="projects-heading">
-        <h3 id="projects-heading" data-aos="fade-up" class="parallax-header">
-          Project Showcase
-        </h3>
-        <div class="projects-grid" role="list" aria-label="Portfolio projects">
-          <article class="project-card" role="listitem" data-aos="fade-right" data-project-id="0" tabindex="0" aria-label="View details for FitVision AI">
-            <img src="assets\fitvision-ai.svg" alt="FitVision AI project artwork" class="project-img" loading="lazy" width="400" height="150" />
-            <div class="project-card-shimmer" aria-hidden="true"></div>
-            <h4 class="project-title">FitVision AI</h4>
-            <p class="project-tag">#Python #AI #ComputerVision #Fitness</p>
-          </article>
-          <article class="project-card" role="listitem" data-aos="fade-right" data-aos-delay="100" data-project-id="1" tabindex="0" aria-label="View details for NumPy Linear Regression">
-            <img src="assets\numpy-linear-regression.svg" alt="NumPy Linear Regression project artwork" class="project-img" loading="lazy" width="400" height="150" />
-            <div class="project-card-shimmer" aria-hidden="true"></div>
-            <h4 class="project-title">NumPy Linear Regression</h4>
-            <p class="project-tag">#Python #NumPy #LinearRegression #MachineLearning</p>
-          </article>
-          <article class="project-card" role="listitem" data-aos="fade-right" data-aos-delay="200" data-project-id="2" tabindex="0" aria-label="View details for Advanced EDA and Feature Engineering">
-            <img src="assets\advanced-eda.svg" alt="Advanced EDA and Feature Engineering project artwork" class="project-img" loading="lazy" width="400" height="150" />
-            <div class="project-card-shimmer" aria-hidden="true"></div>
-            <h4 class="project-title">Advanced EDA &amp; Feature Engineering</h4>
-            <p class="project-tag">#Python #EDA #FeatureEngineering #Pandas</p>
-          </article>
-          <article class="project-card" role="listitem" data-aos="fade-right" data-aos-delay="300" data-project-id="3" tabindex="0" aria-label="View details for Fraud Detection">
-            <img src="assets\fraud-detection.svg" alt="Fraud Detection project artwork" class="project-img" loading="lazy" width="400" height="150" />
-            <div class="project-card-shimmer" aria-hidden="true"></div>
-            <h4 class="project-title">Fraud Detection</h4>
-            <p class="project-tag">#Python #DataScience #FraudDetection #MachineLearning</p>
-          </article>
-        </div>
-      </section>
-
       <!-- Professional Experience Section -->
       <section class="experience-section" aria-labelledby="experience-heading">
         <h3 id="experience-heading" data-aos="fade-up" class="parallax-header">Experience</h3>
-        <p class="experience-intro" data-aos="fade-up">A mix of analytical, digital marketing, and customer-facing work.</p>
+        <p class="experience-intro" data-aos="fade-up">Data analysis, reporting, and web development experience.</p>
         <div class="experience-grid">
           <article class="experience-card" data-aos="fade-up">
             <div class="experience-icon" aria-hidden="true"><i class="fa-solid fa-chart-line"></i></div>
-            <div><p class="experience-type">Data &amp; Analytics</p><h4>Data Science Intern</h4><p>Worked with data-focused tasks such as data cleaning, exploratory analysis, feature preparation, and communicating findings with Python-based tools.</p><div class="experience-tags"><span>Python</span><span>EDA</span><span>Data Cleaning</span></div></div>
+            <div><p class="experience-type">Data &amp; Analytics</p><h4>Data Science Intern</h4><p>DecodeLabs · 2026. Built reproducible Python workflows for retail data, from cleaning and feature engineering to customer segmentation.</p><div class="experience-tags"><span>Python</span><span>EDA</span><span>Data Cleaning</span></div></div>
           </article>
           <article class="experience-card" data-aos="fade-up" data-aos-delay="100">
             <div class="experience-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
-            <div><p class="experience-type">Digital Marketing</p><h4>SEO Intern</h4><p>Supported search optimization through keyword research, on-page content improvements, basic technical checks, and tracking search performance.</p><div class="experience-tags"><span>Keyword Research</span><span>On-page SEO</span><span>Content</span></div></div>
+            <div><p class="experience-type">Freelance</p><h4>WordPress Developer &amp; Data Analyst</h4><p>Tech Creator · 2024–present. Built WordPress sites and used MySQL, Excel, and Power BI for sales and inventory reporting.</p><div class="experience-tags"><span>MySQL</span><span>Power BI</span><span>WordPress</span></div></div>
           </article>
           <article class="experience-card" data-aos="fade-up" data-aos-delay="200">
             <div class="experience-icon" aria-hidden="true"><i class="fa-solid fa-headset"></i></div>
@@ -386,55 +369,6 @@ and telling a clear story with every dataset.
             <div class="experience-icon" aria-hidden="true"><i class="fa-solid fa-bullseye"></i></div>
             <div><p class="experience-type">Business Development</p><h4>Lead Generation</h4><p>Researched potential customers, identified relevant prospects, organized lead information, and supported outreach and follow-up activities.</p><div class="experience-tags"><span>Prospect Research</span><span>Lead Qualification</span><span>Outreach</span></div></div>
           </article>
-        </div>
-      </section>
-
-      <!-- Stats / Impact Section -->
-      <aside class="stats-section" aria-labelledby="stats-heading">
-        <h3 id="stats-heading" data-aos="fade-up">Impact &amp; Experience</h3>
-        <div class="stats-grid">
-          <div class="stat-box" data-aos="zoom-in">
-            <div
-              class="stat-number"
-              data-target="4"
-              aria-label="4 major projects completed"
-            >
-              0
-            </div>
-            <div class="stat-label">Major Projects Completed</div>
-          </div>
-          <div class="stat-box" data-aos="zoom-in" data-aos-delay="200">
-            <div
-              class="stat-number"
-              data-target="1"
-              aria-label="1 year of experience"
-            >
-              0
-            </div>
-            <div class="stat-label">Years of Experience</div>
-          </div>
-        </div>
-      </aside>
-
-      <!-- Companies / Worked With Section -->
-      <section class="work" aria-labelledby="work-heading">
-        <h3 id="work-heading" data-aos="fade-up">Worked With</h3>
-        <div class="worked-with" data-aos="zoom-in" data-aos-delay="100">
-          <a
-            href="https://www.techcreator.co/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Visit Techcreator website — a company Muhammad Usaid has worked with"
-          >
-            <img
-              title="Techcreator"
-              src="./assets/tech-creator.jpg"
-              alt="Tech Creator company logo"
-              loading="lazy"
-              width="70"
-              height="70"
-            />
-          </a>
         </div>
       </section>
 
@@ -580,61 +514,13 @@ and telling a clear story with every dataset.
         </div>
       </section>
 
-      <!-- Social Links Section -->
-      <section class="social" aria-labelledby="social-heading">
-        <h3 id="social-heading" data-aos="fade-up">Discover My World</h3>
-        <div
-          class="social-media"
-          role="list"
-          aria-label="Social media profiles"
-        >
-          <a
-            href="https://www.linkedin.com/in/muhammad-usaid-276454205/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Visit Muhammad Usaid's LinkedIn profile (opens in new tab)"
-            class="social-icon-link magnetic-btn"
-            role="listitem"
-            data-aos="zoom-in"
-          >
-            <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
-          </a>
-          <a
-            href="https://www.instagram.com/ig._.6ixless/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Visit Muhammad Usaid's Instagram profile (opens in new tab)"
-            class="social-icon-link magnetic-btn"
-            role="listitem"
-            data-aos="zoom-in"
-            data-aos-delay="100"
-          >
-            <i class="fab fa-instagram" aria-hidden="true"></i>
-          </a>
-          <a
-            href="https://github.com/Usaidprogramz"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Visit Muhammad Usaid's GitHub profile (opens in new tab)"
-            class="social-icon-link magnetic-btn"
-            role="listitem"
-            data-aos="zoom-in"
-            data-aos-delay="200"
-          >
-            <i class="fab fa-github" aria-hidden="true"></i>
-          </a>
-          <a
-            href="https://discord.com/channels/@me"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Contact Muhammad usaid on Discord (opens in new tab)"
-            class="social-icon-link magnetic-btn"
-            role="listitem"
-            data-aos="zoom-in"
-            data-aos-delay="300"
-          >
-            <i class="fab fa-discord" aria-hidden="true"></i>
-          </a>
+      <section class="contact" aria-labelledby="contact-heading">
+        <h3 id="contact-heading">Get in touch</h3>
+        <p>Open to junior data analyst roles and internships.</p>
+        <div class="hero-actions">
+          <a class="portfolio-cta portfolio-cta-primary" href="mailto:usaidmuhammaad@gmail.com">Email me</a>
+          <a class="portfolio-cta" href="https://www.linkedin.com/in/muhammad-usaid-analyst/">LinkedIn</a>
+          <a class="portfolio-cta" href="https://github.com/Usaidprogramz">GitHub</a>
         </div>
       </section>
     </main>
@@ -677,64 +563,6 @@ and telling a clear story with every dataset.
       </div>
     </div>
 
-    <!-- Project Modal -->
-    <div
-      id="project-modal"
-      class="modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="project-modal-title"
-      aria-hidden="true"
-    >
-      <div class="modal-content project-modal-content" role="document">
-        <!-- Sticky action header inside modal -->
-        <div class="project-modal-sticky-header">
-          <a
-            id="project-live-demo-btn"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn action-btn live-demo-btn"
-            aria-label="View live demo of project (opens in new tab)"
-            style="display: none"
-          >
-            <i class="fa-solid fa-desktop" aria-hidden="true"></i> Live Demo
-          </a>
-          <a
-            id="project-github-btn"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn action-btn github-btn"
-            aria-label="View project source code on GitHub (opens in new tab)"
-          >
-            <i class="fa-brands fa-github" aria-hidden="true"></i> View on
-            GitHub
-          </a>
-          <button
-            id="project-modal-close-btn"
-            class="btn modal-close-btn"
-            aria-label="Close project modal"
-          >
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-          </button>
-        </div>
-
-        <div class="project-modal-body">
-          <h4 id="project-modal-title">Project Title</h4>
-          <p id="project-modal-description"></p>
-          <div
-            id="project-modal-tags"
-            class="project-tags-modal"
-            aria-label="Project technologies used"
-          ></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Screen-reader only skip link -->
-    <a href="#main-content" class="skip-link">Skip to main content</a>
-
-    <script src="./script.js?v=2"></script>
+    <script src="./script.js?v=3"></script>
   </body>
 </html>

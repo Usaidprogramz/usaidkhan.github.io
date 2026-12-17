@@ -25,58 +25,6 @@ const testimonials = [
   },
 ];
 
-const projects = [
-  {
-    id: 0,
-    title: "FitVision AI",
-    description: "An AI-focused fitness project. Explore the repository for its implementation, project structure, and the approach used to bring computer-vision concepts into a fitness-focused application.",
-    skills: ["Python", "Artificial Intelligence", "Computer Vision", "Fitness Technology"],
-    githubUrl: "https://github.com/Usaidprogramz/FitVision-AI",
-    liveDemoUrl: null,
-  },
-  {
-    id: 1,
-    title: "NumPy Linear Regression",
-    description: "A hands-on linear regression project built with NumPy. It demonstrates the foundations of fitting a regression model and working with numerical data using Python.",
-    skills: ["Python", "NumPy", "Linear Regression", "Machine Learning"],
-    githubUrl: "https://github.com/Usaidprogramz/Data-Science-Projects/tree/main/NumPy%20Linear%20Regression%20project",
-    liveDemoUrl: null,
-  },
-  {
-    id: 2,
-    title: "Advanced EDA & Feature Engineering",
-    description: "An internship project focused on advanced exploratory data analysis and feature engineering. The repository showcases a structured workflow for understanding a dataset and preparing useful features for downstream analysis or modeling.",
-    skills: ["Python", "Pandas", "Exploratory Data Analysis", "Feature Engineering"],
-    githubUrl: "https://github.com/Usaidprogramz/DecodeLabs-Internship/tree/main/DecodeLabs_Project_1_Advanced_EDA_Feature_Engineering",
-    liveDemoUrl: null,
-  },
-  {
-    id: 3,
-    title: "Fraud Detection",
-    description: "A fraud-detection project completed as part of the DecodeLabs internship repository. Explore the notebook and code to see the data-science workflow used to investigate and identify potentially fraudulent activity.",
-    skills: ["Python", "Data Science", "Fraud Detection", "Classification"],
-    githubUrl: "https://github.com/Usaidprogramz/DecodeLabs-Internship/tree/main/DecodeLabs_Project2_Fraud_Detection",
-    liveDemoUrl: null,
-  },
-];
-
-// ============================================================
-// 1. SMOOTH SCROLL — Enhanced via JS for better feel
-// ============================================================
-function initSmoothScroll() {
-  // CSS scroll-behavior: smooth is set, but we enhance with momentum
-  // Intercept anchor clicks for smooth scrolling
-  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener("click", (e) => {
-      const target = document.querySelector(anchor.getAttribute("href"));
-      if (target) {
-        e.preventDefault();
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
-  });
-}
-
 // ============================================================
 // 2. PARALLAX EFFECT — requestAnimationFrame based
 // ============================================================
@@ -157,148 +105,32 @@ function initMagneticButtons() {
 }
 
 // ============================================================
-// PROJECT GALLERY — reveal on scroll + subtle pointer tilt
+// OPTIONAL SECTION REVEAL
 // ============================================================
-function initProjectGallery() {
-  const cards = document.querySelectorAll(".project-card");
-  if (!cards.length) return;
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // Reveal cards as they enter the viewport; stagger is based on card order.
-  if ("IntersectionObserver" in window) {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("project-visible");
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.18, rootMargin: "0px 0px -35px 0px" });
-    cards.forEach((card, index) => {
-      card.style.setProperty("--project-order", index);
-      revealObserver.observe(card);
+// Reveal secondary sections without hiding the site behind a loading screen.
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.body.classList.add("animate-sections");
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (!isIntersecting) return;
+      target.classList.add("aos-animate");
+      observer.unobserve(target);
     });
-  } else {
-    cards.forEach((card) => card.classList.add("project-visible"));
-  }
-
-  if (reduceMotion) return;
-  cards.forEach((card) => {
-    card.addEventListener("pointermove", (event) => {
-      if (event.pointerType !== "mouse") return;
-      const rect = card.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width;
-      const y = (event.clientY - rect.top) / rect.height;
-      const rotateY = (x - 0.5) * 5;
-      const rotateX = (0.5 - y) * 4;
-      card.style.transform = `perspective(900px) translateY(-7px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-    });
-    card.addEventListener("pointerleave", () => { card.style.transform = ""; });
-    card.addEventListener("blur", () => { card.style.transform = ""; });
-  });
+  }, { threshold: 0.1 });
+  document.querySelectorAll("[data-aos]").forEach((element) => observer.observe(element));
 }
-
-// ============================================================
-// 4. LOADER & AOS OBSERVER
-// ============================================================
-window.addEventListener("load", () => {
-  const loader = document.querySelector(".loader");
-  const counters = document.querySelectorAll(".stat-number");
-  const aosElements = document.querySelectorAll("[data-aos]");
-
-  setTimeout(() => {
-    loader.classList.add("hidden");
-  }, 700);
-
-  // AOS: Animate on Scroll
-  const aosObserver = new IntersectionObserver(
-    (entries, observer) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const el = entry.target;
-          const delay = parseInt(el.getAttribute("data-aos-delay") || 0);
-          setTimeout(() => {
-            el.classList.add("aos-animate");
-          }, delay);
-          observer.unobserve(el);
-        }
-      });
-    },
-    { threshold: 0.1 },
-  );
-
-  aosElements.forEach((el) => aosObserver.observe(el));
-
-  initProjectGallery();
-
-  // Stats counter observer
-  if (counters.length > 0) {
-    const counterObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const target = parseInt(entry.target.getAttribute("data-target"));
-            animateCounter(entry.target, target);
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.5 },
-    );
-    counters.forEach((c) => counterObserver.observe(c));
-  }
-
-  // Init enhancements
-  initSmoothScroll();
-  initParallax();
-  initMagneticButtons();
-});
-
-// ============================================================
-// 5. STATS COUNTER
-// ============================================================
-function animateCounter(element, target, duration = 1500) {
-  let start = 0;
-  const increment = target / (duration / 16);
-  const startTime = performance.now();
-
-  const update = (currentTime) => {
-    const elapsed = currentTime - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-    // Ease-out
-    const easedProgress = 1 - Math.pow(1 - progress, 3);
-    const value = Math.floor(easedProgress * target);
-
-    element.textContent = formatShortNumber(value);
-
-    if (progress < 1) {
-      requestAnimationFrame(update);
-    } else {
-      element.textContent = formatShortNumber(target) + "+";
-    }
-  };
-
-  requestAnimationFrame(update);
-}
-
-function formatShortNumber(num) {
-  return num >= 1000 ? (num / 1000).toFixed(0) + "k" : num.toString();
-}
+initParallax();
+initMagneticButtons();
 
 // ============================================================
 // 6. THEME TOGGLE
 // ============================================================
 const themeToggleBtn = document.getElementById("mode-toggle");
-const icon = document.getElementById("mode-icon");
 const currentTheme = localStorage.getItem("theme");
 
 const applyTheme = (isDark) => {
-  if (isDark) {
-    document.body.classList.add("dark-mode");
-    icon.classList.replace("fa-sun", "fa-moon");
-  } else {
-    document.body.classList.remove("dark-mode");
-    icon.classList.replace("fa-moon", "fa-sun");
-  }
+  document.body.classList.toggle("dark-mode", isDark);
+  themeToggleBtn.setAttribute("aria-pressed", String(isDark));
 };
 
 applyTheme(currentTheme === "dark");
@@ -509,71 +341,9 @@ document.addEventListener("DOMContentLoaded", () => {
       if (e.target === tModal) closeModal(tModal);
     });
 
-    // ---- Project Modal ----
-    // Only real, clickable project cards (the "coming soon" placeholder
-    // uses a separate class and is intentionally excluded here).
-    const projectCards = document.querySelectorAll(
-      ".project-card:not(.project-card-placeholder)",
-    );
-    const pModal = document.getElementById("project-modal");
-    const pCloseBtn = document.getElementById("project-modal-close-btn");
-    const pTitle = document.getElementById("project-modal-title");
-    const pDescription = document.getElementById("project-modal-description");
-    const pTags = document.getElementById("project-modal-tags");
-    const pGithubBtn = document.getElementById("project-github-btn");
-    const pLiveDemoBtn = document.getElementById("project-live-demo-btn");
-
-    const openPModal = (projectId) => {
-      const project = projects.find((p) => p.id === parseInt(projectId));
-      if (!project) return;
-
-      pTitle.textContent = project.title;
-      pDescription.textContent = project.description;
-      pTags.innerHTML = project.skills
-        .map((skill) => `<div class="skill major-skill">${skill}</div>`)
-        .join("");
-
-      pGithubBtn.href = project.githubUrl;
-      pGithubBtn.setAttribute(
-        "aria-label",
-        `View ${project.title} source code on GitHub (opens in new tab)`,
-      );
-
-      if (project.liveDemoUrl) {
-        pLiveDemoBtn.href = project.liveDemoUrl;
-        pLiveDemoBtn.style.display = "inline-flex";
-        pLiveDemoBtn.setAttribute(
-          "aria-label",
-          `View live demo of ${project.title} (opens in new tab)`,
-        );
-      } else {
-        pLiveDemoBtn.style.display = "none";
-      }
-
-      openModal(pModal);
-    };
-
-    projectCards.forEach((card) => {
-      card.addEventListener("click", () => {
-        openPModal(card.dataset.projectId);
-      });
-      card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openPModal(card.dataset.projectId);
-        }
-      });
-    });
-
-    pCloseBtn.addEventListener("click", () => closeModal(pModal));
-    pModal.addEventListener("click", (e) => {
-      if (e.target === pModal) closeModal(pModal);
-    });
-
     // Global Escape key
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        if (pModal.classList.contains("show")) closeModal(pModal);
         if (tModal.classList.contains("show")) closeModal(tModal);
       }
     });

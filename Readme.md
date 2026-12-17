@@ -1,34 +1,21 @@
-# Muhammad Usaid | Personal Portfolio
+# Muhammad Usaid | Data Analytics Portfolio
 
-## 🌐 Live Demo
-Check out my live portfolio here:  
-[https://usaidkhan.github.io](https://usaidprogramz.github.io/usaidkhan.github.io/)
+[Open the live portfolio](https://usaidprogramz.github.io/usaidkhan.github.io/)
 
----
+This GitHub Pages site brings together my analytics projects, internship work, CV, and professional contact links.
 
-## 💼 About Me
-I am a Data Analyst with a strong foundation in Python programming and a passion for turning raw data into actionable insights.  
-Skilled in data cleaning, exploratory data analysis, statistical analysis, and building clear, compelling visualizations to support data-driven decision-making.  
-Proficient in Python (Pandas, NumPy, Matplotlib/Seaborn), SQL, and Excel, with a strong focus on data accuracy, process automation, and communicating findings to both technical and non-technical audiences.
+- **Customer Segmentation:** Retail transaction profiles, including the investigation of a misleading first clustering result.
+- **FitVision-AI:** Final-year webcam exercise-tracking prototype. Live evaluation is in progress.
+- **Advanced EDA & Feature Engineering:** Cleaning and feature preparation for retail orders.
+- **Fraud Detection Pipeline:** Classification experiment with proxy labels, not confirmed fraud.
+- **NumPy Linear Regression:** An implementation from scratch.
 
----
+To preview locally:
 
-## 🛠️ Skills
-**Programming & Analysis:** Python, Pandas, NumPy, SQL, Jupyter Notebook  
-**Data Visualization:** Matplotlib, Seaborn, Power BI, Tableau, Excel (PivotTables, Charts)  
-**Data Handling:** Data Cleaning, Data Wrangling, Exploratory Data Analysis (EDA), Statistical Analysis  
-**Tools & Deployment:** Git, GitHub, VS Code, Excel/Google Sheets, cPanel
-
----
-
-1. **Clone the repository**  
-```bash
-git clone https://github.com/usaidkhan/usaidkhan.github.io.git
+```sh
+git clone https://github.com/Usaidprogramz/usaidkhan.github.io.git
+cd usaidkhan.github.io
+python -m http.server 8000
 ```
 
-
-## Recent portfolio update
-- Preserved the original portfolio layout and existing project-card styling.
-- Replaced the placeholder project cards with four GitHub projects: FitVision AI, NumPy Linear Regression, Advanced EDA & Feature Engineering, and Fraud Detection.
-- Added an Experience section covering Data Science Intern, SEO Intern, Customer Support, and Lead Generation.
-- Added matching SVG project artwork in the `assets/` folder.
+Then open `http://localhost:8000`. The site uses static HTML, CSS, and JavaScript; no build step is required.

@@ -147,51 +147,39 @@ body.dark-mode {
 /*---------------------------------------------------------------- 
         3. Loader
 ------------------------------------------------------------------*/
-.loader {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: var(--bg-secondary-dark);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 9999;
-  transition:
-    opacity 0.7s ease,
-    visibility 0.7s ease;
-}
-.loader.hidden {
-  opacity: 0;
-  visibility: hidden;
-}
-.dots {
-  display: flex;
-  gap: 15px;
-}
-.dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background-color: var(--accent-primary-dark);
-  animation: bounce 1.2s infinite ease-in-out;
-}
-.dot:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.dot:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-@keyframes bounce {
-  0%,
-  100% {
-    transform: translateY(0);
+/* Decorative intro. It cannot intercept clicks or block a slow load. */
+.loader { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .loader {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    z-index: 9998;
+    pointer-events: none;
+    background: #0e1c30;
+    animation: portfolio-intro .78s ease-out both;
   }
-  50% {
-    transform: translateY(-20px);
+  .dots { display: flex; gap: .65rem; }
+  .dot {
+    width: .7rem;
+    height: .7rem;
+    border-radius: 50%;
+    background: #8fd7ff;
+    box-shadow: 0 0 14px #5faed2;
+    animation: portfolio-dot .53s ease-in-out 1 both;
   }
+  .dot:nth-child(2) { animation-delay: .07s; }
+  .dot:nth-child(3) { animation-delay: .14s; }
+}
+@keyframes portfolio-intro {
+  0%, 60% { opacity: 1; visibility: visible; }
+  99% { visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@keyframes portfolio-dot {
+  0%, 100% { transform: translateY(0); opacity: .6; }
+  48% { transform: translateY(-.55rem); opacity: 1; }
 }
 
 /*---------------------------------------------------------------- 
@@ -1359,3 +1347,33 @@ body:not(.animate-sections) [data-aos] { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .mode-toggle:hover { background: rgba(60, 135, 185, .14); }
 .mode-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Button feedback stays visible even when motion is disabled. */
+.portfolio-cta:not(.portfolio-cta-primary):hover {
+  background-color: #e8f4fb;
+  color: #004371;
+}
+.portfolio-cta-primary:hover { background-color: #004a7d; }
+body.dark-mode .portfolio-cta:not(.portfolio-cta-primary):hover {
+  background-color: #25394d;
+  color: #d3edff;
+}
+body.dark-mode .portfolio-cta-primary:hover { background-color: #c4eaff; }
+.project-link:hover { text-decoration-thickness: .14em; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .portfolio-cta {
+    transition: transform .18s ease-out, box-shadow .18s ease-out,
+                background-color .18s ease-out, color .18s ease-out;
+  }
+  .portfolio-cta:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(0, 92, 153, .24);
+  }
+  .portfolio-cta:active {
+    transform: translateY(0);
+    box-shadow: none;
+  }
+  .project-link span { transition: transform .18s ease-out; }
+  .project-link:hover span { transform: translate(2px, -2px); }
+}

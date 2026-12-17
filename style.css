@@ -1377,3 +1377,33 @@ body.dark-mode .portfolio-cta-primary:hover { background-color: #c4eaff; }
   .project-link span { transition: transform .18s ease-out; }
   .project-link:hover span { transform: translate(2px, -2px); }
 }
+
+/* Project cards respond to a pointer or keyboard focus without moving links independently. */
+.project-card {
+  --card-highlight: #267cad;
+  --card-halo: rgba(0, 105, 170, .23);
+}
+body.dark-mode .project-card {
+  --card-highlight: #72c9f4;
+  --card-halo: rgba(73, 175, 226, .27);
+}
+.project-card:focus-within {
+  border-color: var(--card-highlight);
+  box-shadow: 0 10px 24px var(--card-halo);
+}
+.project-art { overflow: hidden; }
+
+@media (hover: hover) and (pointer: fine) {
+  .project-card:hover {
+    border-color: var(--card-highlight);
+    box-shadow: 0 12px 28px var(--card-halo);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .project-card {
+    transition: transform .2s ease-out, box-shadow .2s ease-out, border-color .2s ease-out;
+  }
+  .project-card .project-img { transition: transform .22s ease-out; }
+  .project-card:hover { transform: translateY(-4px); }
+  .project-card:hover .project-img { transform: scale(1.025); }
+}

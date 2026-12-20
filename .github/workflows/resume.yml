@@ -1,0 +1,48 @@
+name: Update portfolio résumé
+on:
+  schedule:
+    - cron: '21,51 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/resume.py
+      - .github/workflows/resume.yml
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: portfolio-resume
+  cancel-in-progress: false
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PDF tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-lato poppler-utils
+          python3 -m pip install --disable-pip-version-check reportlab==4.4.10
+      - name: Generate and validate the public résumé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/resume.py
+          test "$(pdfinfo Muhammad_Usaid_CV.pdf | awk '/^Pages:/ {print $2}')" = 1
+          pdftotext Muhammad_Usaid_CV.pdf /tmp/resume.txt
+          grep -q 'SELECTED PROJECTS' /tmp/resume.txt
+          grep -q 'University of Swabi' /tmp/resume.txt
+      - name: Publish only changed PDFs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add Muhammad_Usaid_CV.pdf
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh selected projects on the résumé"
+          git push origin HEAD:main
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

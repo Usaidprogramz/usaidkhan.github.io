@@ -310,13 +310,64 @@ function entry(repo,folder){
  const desc=folder?'Part of my '+repo.name.replace(/[_-]+/g,' ')+' collection.':(repo.description||'Explore the project files on GitHub.')
  const url=base+encodeURIComponent(repo.name)+(folder?'/tree/'+repo.default_branch.split('/').map(encodeURIComponent).join('/')+'/'+encodeURIComponent(folder):'')
  const group=classify([title,desc,...tags].join(' '),folder?'':repo.language,collections.get(repo.id))
- return {title,desc,tags,url,group}
+ return {title,desc,tags,url,group,scienceFolder:repo.id===1333384371?folder:null}
 }
 function element(tag,cls,value){
  const e=document.createElement(tag)
  if(cls)e.className=cls
  if(value)e.textContent=value
  return e
+}
+// The three study summaries use the reported values in each project's README.
+function studyChart(folder){
+ const mint='#63efcf', blue='#82baff', amber='#ffc27e', iris='#b29afe'
+ const label=(x,y,str,size=17,color='#d7e6ef',weight=500,anchor='start')=>
+  `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${str}</text>`
+ const rect=(x,y,w,h,r,color)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}"/>`
+ let s=''
+ if(folder==='Checkout Experiment Audit'){
+  s+=label(30,40,'FALSE WIN RATE',18,mint,700)+label(450,40,'100K simulations',16,'#aabfce',500,'end')
+  ;[['Daily checks',19.06,amber],['Final day only',5.054,mint],['Adjusted daily',1.976,blue]].forEach(([name,v,c],i)=>{
+   const y=80+i*68
+   s+=label(30,y,name,20)+label(450,y,v.toFixed(2)+'%',22,c,700,'end')
+   s+=rect(30,y+12,420,14,7,'#253644')+rect(30,y+12,420*v/20,14,7,c)
+  })
+ }else if(folder==='Digit Review Classifier'){
+  s+=label(30,40,'ERRORS CAUGHT',18,iris,700)+label(450,40,'45 reviews / 450 digits',16,'#c1cbdf',500,'end')
+  ;[['Lowest confidence first',7,iris],['Random sample (expected)',1,blue]].forEach(([name,count,c],i)=>{
+   const y=93+i*99
+   s+=label(30,y,name,19)+label(450,y,count+' / 10',24,c,700,'end')
+   for(let j=0;j<10;j++){
+    const x=30+j*43
+    s+=rect(x,y+14,33,38,8,j<count?c:'#28334b')
+    if(j<count)s+=`<path d="M${x+9} ${y+33}l5 5 10-11" stroke="#10152b" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`
+   }
+  })
+ }else if(folder==='Retail Demand Forecasting'){
+  s+=label(30,38,'FORECAST ERROR',18,blue,700)+label(450,38,'MAE · orders/day',16,'#aabfce',500,'end')
+  s+=rect(30,60,13,13,3,blue)+label(51,72,'Last week',17)+rect(200,60,13,13,3,mint)+label(221,72,'4-week average',17)
+  s+=rect(23,220,434,1,0,'#486071')
+  ;[[12.548,10.464,'Before jump'],[34.571,38.768,'First 2 weeks'],[9.786,12.786,'Next 4 weeks']].forEach(([a,b,title],i)=>{
+   const x=94+i*146
+   s+=label(x,248,title,17,'#c1d3df',500,'middle')
+   ;[a,b].forEach((v,j)=>{
+    const center=x+(j?28:-28),h=v*2.86
+    s+=rect(center-19,220-h,38,h,5,j?mint:blue)+label(center,211-h,v.toFixed(1),17,'#ecf6ff',600,'middle')
+   })
+  })
+ }else return ''
+ return '<svg viewBox="0 0 480 280" role="img" font-family="Arial,sans-serif"><title>'+folder+' results</title>'+s+'</svg>'
+}
+function projectCover(art,item){
+ if(!item.scienceFolder)return
+ const chart=studyChart(item.scienceFolder)
+ if(chart){art.innerHTML=chart;return}
+ // Keep the existing fallback until a project-specific image has loaded.
+ const img=new Image()
+ img.alt=item.title+' project cover'
+ img.style.cssText='display:block;width:100%;height:clamp(195px,19vw,350px);object-fit:contain'
+ img.onload=()=>art.replaceChildren(img)
+ img.src=item.url.replace('https://github.com/','https://raw.githubusercontent.com/').replace('/tree/','/')+'/linkedin.png'
 }
 function card(item,index){
  const {title,desc,tags,url,group}=item
@@ -331,6 +382,7 @@ function card(item,index){
  }
  // SVG markup contains only locally computed numbers. Remote text uses textContent.
  art.innerHTML='<svg viewBox="0 0 480 280" aria-hidden="true" fill="none" stroke="hsl('+hue+',90%,72%)" stroke-width="1.7">'+paths+'</svg>'
+ projectCover(art,item)
  copy.append(element('small','','GitHub / '+(group==='Other'?'Project':group)),element('h3','',title),element('p','',desc))
  for(const tag of tags)chips.append(element('span','',tag))
  const link=element('a','','View source →')

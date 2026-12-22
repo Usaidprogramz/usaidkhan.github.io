@@ -321,34 +321,64 @@ function readSummary(markdown){
  const short=paragraph.slice(0,200).match(/^.{40,}[.!?](?=\s)/)
  return short?short[0]:paragraph.slice(0,196).replace(/\s+\S*$/,'')+'…'
 }
-async function loadSummaries(items){
- const queue=items.filter(item=>item.scienceFolder&&!studySummaries.has(item.scienceFolder))
+const studyTech=new Map([
+ ['Checkout Experiment Audit',['Python','NumPy','Matplotlib']],
+ ['Digit Review Classifier',['Python','scikit-learn','NumPy','SVG']],
+ ['Retail Demand Forecasting',['Python','statistics','CSV','SVG']]
+])
+function techNames(values){
+ const tags=new Map()
+ for(const name of values.map(s=>s.trim())){
+  const key=name.toLowerCase()
+  if(/^[a-z][a-z0-9 .+#_-]{0,25}$/i.test(name)&&key!=='data-science-projects'&&!tags.has(key))tags.set(key,name)
+  if(tags.size===4)break
+ }
+ return [...tags.values()]
+}
+function dependencies(text){
+ const names=new Map([['numpy','NumPy'],['matplotlib','Matplotlib'],['scipy','SciPy'],['pandas','pandas'],['seaborn','Seaborn'],['plotly','Plotly'],['scikit-learn','scikit-learn'],['torch','PyTorch'],['xgboost','XGBoost'],['polars','Polars']])
+ const libs=text.split(/\r?\n/).map(line=>line.match(/^\s*([a-z][\w.-]*)\s*(?===|~=|>=|<=|$)/i)?.[1]).filter(name=>name&&!/^(pytest|ruff|black|pip|setuptools|wheel)$/i.test(name))
+ return techNames(['Python',...libs.map(name=>names.get(name.toLowerCase())||name)])
+}
+async function loadStudyDetails(items){
+ const queue=items.filter(item=>item.scienceFolder&&(!studySummaries.has(item.scienceFolder)||!studyTech.has(item.scienceFolder)))
  async function worker(){
   while(queue.length){
    const item=queue.shift()
-   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000)
-   try{
-    const raw=item.url.replace('https://github.com/','https://raw.githubusercontent.com/').replace('/tree/','/')
-    const response=await fetch(raw+'/README.md',{credentials:'omit',signal:ctrl.signal})
-    if(!response.ok)continue
-    const summary=readSummary(await response.text())
-    if(!summary)continue
-    const index=links.indexOf(item.url)
-    const node=gallery.querySelector('article.discovered[data-index="'+index+'"] .copy p')
-    if(node && node.textContent!==summary){
-     node.textContent=summary
-     projects[index][1]=summary
-     if(search.value.trim())show()
-    }
-   }catch{ /* Keep the card and source link available if GitHub is offline. */ }
-   finally{clearTimeout(timer)}
+   const raw=item.url.replace('https://github.com/','https://raw.githubusercontent.com/').replace('/tree/','/')
+   async function readFile(path){
+    try{
+     const response=await fetch(raw+'/'+path,{credentials:'omit',signal:AbortSignal.timeout(8000)})
+     return response.ok?await response.text():''
+    }catch{return ''}
+   }
+   const markdown=await readFile('README.md')
+   const summary=readSummary(markdown)
+   const marker=markdown.match(/<!--\s*portfolio-tech:\s*([^\r\n<>]+?)\s*-->/i)
+   let tags=techNames(marker?marker[1].split(','):[])
+   if(!tags.length){
+    const requirements=await readFile('requirements.txt')
+    if(requirements.trim())tags=dependencies(requirements)
+   }
+   const index=links.indexOf(item.url)
+   const copy=gallery.querySelector('article.discovered[data-index="'+index+'"] .copy')
+   if(!copy)continue
+   if(summary){
+    copy.querySelector('p').textContent=summary
+    projects[index][1]=summary
+   }
+   if(tags.length){
+    copy.querySelector('aside').replaceChildren(...tags.map(tag=>element('span','',tag)))
+    projects[index][2]=tags.join('|')
+   }
+   if(search.value.trim())show()
   }
  }
  await Promise.all(Array.from({length:Math.min(4,queue.length)},worker))
 }
 function entry(repo,folder){
  const slug=folder||repo.name, title=slug.replace(/[_-]+/g,' ').trim()||slug
- const tags=folder?[repo.name]:[repo.language,...(repo.topics||[]).slice(0,3)].filter(Boolean)
+ const tags=folder&&repo.id===1333384371?(studyTech.get(folder)||[]):folder?[repo.name]:[repo.language,...(repo.topics||[]).slice(0,3)].filter(Boolean)
  const desc=repo.id===1333384371&&folder?(studySummaries.get(folder)||'Explore the methods and results of '+title+' on GitHub.'):folder?'Part of my '+repo.name.replace(/[_-]+/g,' ')+' collection.':(repo.description||'Explore the project files on GitHub.')
  const url=base+encodeURIComponent(repo.name)+(folder?'/tree/'+repo.default_branch.split('/').map(encodeURIComponent).join('/')+'/'+encodeURIComponent(folder):'')
  const group=classify([title,desc,...tags].join(' '),folder?'':repo.language,collections.get(repo.id))
@@ -477,7 +507,7 @@ async function refresh(){
   }))
   const discovered=items.concat(...folders)
   display(discovered)
-  loadSummaries(discovered)
+  loadStudyDetails(discovered)
   notice.textContent=partial?'Some collections unavailable · Browse GitHub →':'Browse GitHub →'
  }catch(error){console.warn(String(error));notice.textContent='Latest projects on GitHub →'}
  finally{busy=false}

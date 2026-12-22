@@ -304,10 +304,52 @@ function classify(text,lang,fallback){
  if(/^(HTML|CSS|PHP|JavaScript|TypeScript|Vue|Svelte)$/i.test(lang)||/\b(react|django|website|web|nextjs)\b/i.test(text))return 'Web'
  return lang==='Jupyter Notebook'?'Data':'Other'
 }
+const studySummaries=new Map([
+ ['Checkout Experiment Audit','In 100,000 simulated A/B tests with identical checkout conversion rates, daily checks produced 19.06% false wins. Waiting until day 14 cut that rate to 5.05%.'],
+ ['Digit Review Classifier','Reviewing the 45 least confident predictions caught 7 of 10 errors across 450 handwritten digits. A random sample of the same size would catch 1 on average.'],
+ ['Retail Demand Forecasting','In an 84-day simulation, a four-week average predicted orders more accurately before demand surged. After the surge, last week’s orders gave a better forecast.']
+])
+function readSummary(markdown){
+ const text=markdown.replace(/^\uFEFF/,'').replace(/\r/g,'').replace(/^---\n[\s\S]*?\n---\n/,'')
+  .replace(/<!--[\s\S]*?-->/g,'').replace(/^\x60{3}[\s\S]*?^\x60{3}.*$/gm,'')
+ const paragraph=text.split(/\n\s*\n/).map(block=>block.split('\n')
+  .filter(line=>!/^(\s*$|\s*(?:#|!\[|\[!|<|\||>|---|===))/.test(line))
+  .join(' ').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/[*_\x60]/g,'').replace(/\s+/g,' ').trim())
+  .find(line=>line.length>=35 && !/^https?:/i.test(line))
+ if(!paragraph)return ''
+ if(paragraph.length<=200)return paragraph
+ const short=paragraph.slice(0,200).match(/^.{40,}[.!?](?=\s)/)
+ return short?short[0]:paragraph.slice(0,196).replace(/\s+\S*$/,'')+'…'
+}
+async function loadSummaries(items){
+ const queue=items.filter(item=>item.scienceFolder&&!studySummaries.has(item.scienceFolder))
+ async function worker(){
+  while(queue.length){
+   const item=queue.shift()
+   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000)
+   try{
+    const raw=item.url.replace('https://github.com/','https://raw.githubusercontent.com/').replace('/tree/','/')
+    const response=await fetch(raw+'/README.md',{credentials:'omit',signal:ctrl.signal})
+    if(!response.ok)continue
+    const summary=readSummary(await response.text())
+    if(!summary)continue
+    const index=links.indexOf(item.url)
+    const node=gallery.querySelector('article.discovered[data-index="'+index+'"] .copy p')
+    if(node && node.textContent!==summary){
+     node.textContent=summary
+     projects[index][1]=summary
+     if(search.value.trim())show()
+    }
+   }catch{ /* Keep the card and source link available if GitHub is offline. */ }
+   finally{clearTimeout(timer)}
+  }
+ }
+ await Promise.all(Array.from({length:Math.min(4,queue.length)},worker))
+}
 function entry(repo,folder){
  const slug=folder||repo.name, title=slug.replace(/[_-]+/g,' ').trim()||slug
  const tags=folder?[repo.name]:[repo.language,...(repo.topics||[]).slice(0,3)].filter(Boolean)
- const desc=folder?'Part of my '+repo.name.replace(/[_-]+/g,' ')+' collection.':(repo.description||'Explore the project files on GitHub.')
+ const desc=repo.id===1333384371&&folder?(studySummaries.get(folder)||'Explore the methods and results of '+title+' on GitHub.'):folder?'Part of my '+repo.name.replace(/[_-]+/g,' ')+' collection.':(repo.description||'Explore the project files on GitHub.')
  const url=base+encodeURIComponent(repo.name)+(folder?'/tree/'+repo.default_branch.split('/').map(encodeURIComponent).join('/')+'/'+encodeURIComponent(folder):'')
  const group=classify([title,desc,...tags].join(' '),folder?'':repo.language,collections.get(repo.id))
  return {title,desc,tags,url,group,scienceFolder:repo.id===1333384371?folder:null}
@@ -433,7 +475,9 @@ async function refresh(){
     previous.set(repo.id,extras);return extras
    }catch{partial=true;return previous.get(repo.id)||[]}
   }))
-  display(items.concat(...folders))
+  const discovered=items.concat(...folders)
+  display(discovered)
+  loadSummaries(discovered)
   notice.textContent=partial?'Some collections unavailable · Browse GitHub →':'Browse GitHub →'
  }catch(error){console.warn(String(error));notice.textContent='Latest projects on GitHub →'}
  finally{busy=false}

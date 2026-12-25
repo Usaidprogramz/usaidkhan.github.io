@@ -431,8 +431,10 @@ function studyChart(folder){
  }else return ''
  return '<svg viewBox="0 0 480 280" role="img" font-family="Arial,sans-serif"><title>'+folder+' results</title>'+s+'</svg>'
 }
-// Optimized copies of each folder's linkedin.png. New folders need no mapping.
+// Local project covers. New folders automatically use their own linkedin.png.
 const localCovers=new Map([
+ ['Digit Review Classifier','digit-review-classifier'],
+ ['Retail Demand Forecasting','retail-demand-forecasting'],
  ['Bike Share Rebalancing','bike-share-rebalancing'],
  ['Checkout Experiment Audit','checkout-experiment-audit'],
  ['Motor Fault Validation','motor-fault-validation'],

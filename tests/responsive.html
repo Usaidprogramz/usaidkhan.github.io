@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Responsive layout check • Muhammad Usaid</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; background:#15202a; color:#e9f1fa; font:15px/1.5 system-ui,sans-serif; color-scheme:dark }
+  header { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; padding:12px 16px; background:#0a111a }
+  select, button { font:inherit; padding:9px 12px; border:1px solid #45616d; border-radius:8px; background:#16242d; cursor:pointer }
+  button { color:#72f6ef }
+  output { display:block; max-width:52ch; color:#90ffec }
+  output.warn { color:#ffd59d }
+  iframe { display:block; margin:12px auto; border:0; box-shadow:0 4px 25px #0004 }
+</style>
+<header>
+  <label>Viewport <select id="size">
+    <option>320 × 568</option><option>360 × 800</option><option>375 × 667</option>
+    <option selected>390 × 844</option><option>430 × 932</option>
+    <option>600 × 900</option><option>768 × 1024</option><option>844 × 390</option>
+    <option>1024 × 768</option><option>1280 × 800</option>
+  </select></label>
+  <label>Section <select id="section">
+    <option value="top">Home</option><option value="work">Projects</option>
+    <option value="github">GitHub</option><option value="about">About</option>
+    <option value="experience">Experience</option><option value="reviews">Testimonials</option>
+    <option value="contact">Contact</option>
+  </select></label>
+  <button id="run">Check all widths</button>
+  <output id="result" aria-live="polite">Loading portfolio…</output>
+</header>
+<iframe title="Portfolio preview" width="390" height="844" src="../"></iframe>
+<script>
+  // Serve from the project root to check the real page with its fonts and project data.
+  // Reuse the frame across sizes so the gallery only has to sync once.
+  const frame = document.querySelector('iframe')
+  const size = document.querySelector('#size'), section = document.querySelector('#section')
+  const run = document.querySelector('#run'), result = document.querySelector('#result')
+  const paint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  function report(text, warn) {
+    result.classList.toggle('warn', warn)
+    result.textContent = text
+  }
+  function jump() {
+    frame.contentDocument.getElementById(section.value).scrollIntoView({behavior:'instant',block:'start',inline:'nearest'})
+  }
+  async function resize(value) {
+    const [width, height] = value.split(' × ')
+    frame.width = width
+    frame.height = height
+    await paint()
+    const d = frame.contentDocument
+    const issues = []
+    if (d.documentElement.scrollWidth > d.documentElement.clientWidth + 1) issues.push('horizontal overflow')
+    if (!d.querySelector('nav a[href="#work"]').offsetWidth && !d.querySelector('nav button')?.offsetWidth) issues.push('missing menu')
+    if (!d.querySelector('header img').naturalWidth) issues.push('missing portrait')
+    if (!d.querySelector('article')) issues.push('empty gallery')
+    if (d.documentElement.clientWidth <= 760) {
+      const targets = d.querySelectorAll('nav a, nav button, .actions a, #filters button, #split button, .links a, #contact a, footer a')
+      const small = [...targets].filter(el => el.offsetWidth && (el.offsetHeight < 44 || el.offsetWidth < 44))
+      if (small.length) issues.push(small.length+' small tap targets')
+    }
+    return issues.length ? width+'px — '+issues.join(', ') : ''
+  }
+  frame.onload = async () => {
+    if (!frame.contentDocument) return report('Run from a local HTTP server or GitHub Pages.',true)
+    await frame.contentDocument.fonts.ready
+    size.onchange = async () => {
+      const message = await resize(size.value)
+      jump()
+      report(message || 'Layout checks passed at '+size.value, !!message)
+    }
+    section.onchange = jump
+    run.onclick = async () => {
+      run.disabled = section.disabled = size.disabled = true
+      const failures = []
+      for (const option of size.options) {
+        const message = await resize(option.value)
+        if (message) failures.push(message)
+      }
+      await resize(size.value)
+      jump()
+      report(failures.join(' • ') || 'All '+size.length+' sizes passed layout checks', !!failures.length)
+      run.disabled = section.disabled = size.disabled = false
+    }
+    await size.onchange()
+  }
+</script>
+</html>

@@ -1,351 +1,282 @@
-// ============================================================
-// DATA
-// ============================================================
-const testimonials = [
-  {
-    quote:
-      "Working with Usaid has been an excellent experience. He has a real talent for turning messy, complex datasets into clear, actionable insights that everyone can follow. His expertise in Python and data analysis has often been my go-to resource, and what sets him apart is his patience and willingness to share knowledge. Usaid not only solves problems but also helps elevate the entire team's understanding of the data.",
-    author: "Umar Khan",
-    title: "Position: Data Analyst at TechCreator",
-    date: "Date: November 26, 2024",
-  },
-  {
-    quote:
-      "Usaid's approach to structuring and cleaning data impressed us from the very beginning. He built a clear reporting workflow that gave us full visibility into our key metrics, resulting in faster, better-informed decisions. Beyond his technical depth, he communicates clearly and works well with others, which makes collaboration easy. Usaid is a true professional we'd be more than happy to work with again.",
-    author: "Muhammad Arsalan",
-    title: "Position: ML Engineer (Self-Employed)",
-    date: "Date: February 02, 2025",
-  },
-  {
-    quote:
-      "Usaid consistently delivers beyond expectations and has been a key asset to our projects. He automated our recurring reporting process, cutting hours of manual spreadsheet work down to minutes, which had a huge impact on the team's productivity.",
-    author: "Hamdan Ahmad",
-    title: "Position: Project Manager at TechCreator",
-    date: "Date: December 30, 2024",
-  },
-];
-
-// ============================================================
-// 2. PARALLAX EFFECT — requestAnimationFrame based
-// ============================================================
-function initParallax() {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  const profilePhoto = document.querySelector(".parallax-element");
-  const parallaxHeaders = document.querySelectorAll(".parallax-header");
-
-  let ticking = false;
-  let lastScrollY = window.scrollY;
-
-  const onScroll = () => {
-    lastScrollY = window.scrollY;
-    if (!ticking) {
-      requestAnimationFrame(() => {
-        updateParallax(lastScrollY);
-        ticking = false;
-      });
-      ticking = true;
-    }
-  };
-
-  const updateParallax = (scrollY) => {
-    // Profile photo — subtle upward float
-    if (profilePhoto) {
-      const rect = profilePhoto.getBoundingClientRect();
-      const centerY = rect.top + rect.height / 2;
-      const viewH = window.innerHeight;
-      const offset = ((centerY - viewH / 2) / viewH) * 14;
-      profilePhoto.style.transform = `translateY(${offset}px)`;
-    }
-
-    // Section headers — very gentle parallax
-    parallaxHeaders.forEach((header) => {
-      const rect = header.getBoundingClientRect();
-      const centerY = rect.top + rect.height / 2;
-      const viewH = window.innerHeight;
-      const offset = ((centerY - viewH / 2) / viewH) * 8;
-      // Only apply if AOS has already animated it
-      if (header.classList.contains("aos-animate")) {
-        header.style.transform = `translateY(${offset}px)`;
-      }
-    });
-  };
-
-  window.addEventListener("scroll", onScroll, { passive: true });
+import {initGallery} from './gallery.js'
+import {initStats} from './github.js'
+const $=s=>document.querySelector(s)
+const all=s=>[...document.querySelectorAll(s)]
+const compact=matchMedia('(max-width:900px)')
+const preference=matchMedia('(prefers-reduced-motion: reduce)')
+let paused=false
+const handlers=[]
+const motion={
+  get enabled(){return !paused && !preference.matches},
+  onChange(fn){handlers.push(fn)}
 }
-
-// ============================================================
-// 3. MAGNETIC BUTTONS
-// ============================================================
-function initMagneticButtons() {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  const magneticBtns = document.querySelectorAll(".magnetic-btn");
-
-  magneticBtns.forEach((btn) => {
-    let rafId = null;
-
-    btn.addEventListener("mousemove", (e) => {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        const rect = btn.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        const deltaX = (e.clientX - centerX) * 0.28;
-        const deltaY = (e.clientY - centerY) * 0.28;
-        btn.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
-      });
-    });
-
-    btn.addEventListener("mouseleave", () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      btn.style.transform = "";
-    });
-  });
+function playback(button, playing, label){
+  const text=(playing?'Pause ':'Play ')+label
+  button.setAttribute('aria-label',text)
+  button.title=text
+  button.querySelector('use').setAttribute('href',playing?'#pause':'#play')
 }
-
-// ============================================================
-// OPTIONAL SECTION REVEAL
-// ============================================================
-// Reveal secondary sections without hiding the site behind a loading screen.
-if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  document.body.classList.add("animate-sections");
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(({ target, isIntersecting }) => {
-      if (!isIntersecting) return;
-      target.classList.add("aos-animate");
-      observer.unobserve(target);
-    });
-  }, { threshold: 0.1 });
-  document.querySelectorAll("[data-aos]").forEach((element) => observer.observe(element));
+function updateMotion(){
+  document.documentElement.classList.toggle('paused',!motion.enabled)
+  $('#motion').hidden=preference.matches
+  playback($('#motion'),motion.enabled,'motion')
+  if(!motion.enabled)document.getAnimations().forEach(a=>{if(!a.animationName)a.cancel()})
+  handlers.forEach(fn=>fn())
 }
-initParallax();
-initMagneticButtons();
+preference.addEventListener('change',updateMotion)
+$('#motion').onclick=()=>{paused=!paused;updateMotion()}
+updateMotion()
 
-// ============================================================
-// 6. THEME TOGGLE
-// ============================================================
-const themeToggleBtn = document.getElementById("mode-toggle");
-const currentTheme = localStorage.getItem("theme");
-
-const applyTheme = (isDark) => {
-  document.body.classList.toggle("dark-mode", isDark);
-  themeToggleBtn.setAttribute("aria-pressed", String(isDark));
-};
-
-applyTheme(currentTheme === "dark");
-
-themeToggleBtn.addEventListener("click", () => {
-  const isDark = !document.body.classList.contains("dark-mode");
-  applyTheme(isDark);
-  localStorage.setItem("theme", isDark ? "dark" : "light");
-});
-
-// ============================================================
-// 7. SHOW MORE / SHOW LESS SKILLS
-// ============================================================
-const wrapper = document.querySelector(".minor-skills-wrapper");
-const showMoreBtn = document.querySelector(".show-more-btn");
-const btnContainer = document.querySelector(".show-more-btn-container");
-let isExpanded = false;
-
-if (showMoreBtn) {
-  showMoreBtn.addEventListener("click", () => {
-    wrapper.classList.toggle("expanded");
-    isExpanded = !isExpanded;
-    showMoreBtn.textContent = isExpanded ? "Show Less" : "Show More";
-    showMoreBtn.setAttribute("aria-expanded", isExpanded.toString());
-
-    if (!isExpanded) {
-      btnContainer.classList.add("contracting");
-      setTimeout(() => btnContainer.classList.remove("contracting"), 700);
-    }
-  });
-}
-
-// ============================================================
-// 8. MODAL HELPERS
-// ============================================================
-const lockBodyScroll = (lock) => {
-  document.body.style.overflow = lock ? "hidden" : "";
-};
-
-const openModal = (modal) => {
-  const content = modal.querySelector(".modal-content");
-  modal.style.display = "block";
-  content.classList.remove("closing");
-  modal.removeAttribute("aria-hidden");
-  setTimeout(() => modal.classList.add("show"), 10);
-  lockBodyScroll(true);
-  // Focus first focusable element
-  const focusable = modal.querySelector(
-    "button, [href], input, select, textarea",
-  );
-  if (focusable) setTimeout(() => focusable.focus(), 100);
-};
-
-const closeModal = (modal, duration = 380) => {
-  const content = modal.querySelector(".modal-content");
-  modal.classList.remove("show");
-  content.classList.add("closing");
-  modal.setAttribute("aria-hidden", "true");
-  setTimeout(() => {
-    modal.style.display = "none";
-    content.classList.remove("closing");
-    lockBodyScroll(false);
-  }, duration);
-};
-
-// ============================================================
-// 9. TESTIMONIAL CAROUSEL + MODAL
-// ============================================================
-document.addEventListener("DOMContentLoaded", () => {
-  const slider = document.querySelector(".slider");
-  const slides = document.querySelectorAll(".slide");
-  const prevBtn = document.querySelector(".carousel-btn.prev");
-  const nextBtn = document.querySelector(".carousel-btn.next");
-  const dots = document.querySelectorAll(".carousel-dot");
-
-  if (slider && slides.length > 0 && prevBtn && nextBtn) {
-    let currentIndex = 0;
-    const slideCount = slides.length;
-    let autoplayInterval = null;
-
-    const updateCarousel = (index) => {
-      currentIndex = (index + slideCount) % slideCount;
-      slider.style.transform = `translateX(-${currentIndex * 100}%)`;
-
-      // Update dots
-      dots.forEach((dot, i) => {
-        dot.classList.toggle("active", i === currentIndex);
-        dot.setAttribute(
-          "aria-selected",
-          i === currentIndex ? "true" : "false",
-        );
-      });
-
-      // Update aria-live for screen readers
-      slides.forEach((slide, i) => {
-        slide.setAttribute(
-          "aria-hidden",
-          i !== currentIndex ? "true" : "false",
-        );
-      });
-    };
-
-    const startAutoplay = () => {
-      autoplayInterval = setInterval(() => {
-        updateCarousel(currentIndex + 1);
-      }, 5000);
-    };
-
-    const resetAutoplay = () => {
-      clearInterval(autoplayInterval);
-      startAutoplay();
-    };
-
-    nextBtn.addEventListener("click", () => {
-      updateCarousel(currentIndex + 1);
-      resetAutoplay();
-    });
-
-    prevBtn.addEventListener("click", () => {
-      updateCarousel(currentIndex - 1);
-      resetAutoplay();
-    });
-
-    // Dot navigation
-    dots.forEach((dot) => {
-      dot.addEventListener("click", () => {
-        updateCarousel(parseInt(dot.dataset.index));
-        resetAutoplay();
-      });
-    });
-
-    // Touch/swipe support
-    let touchStartX = 0;
-    let touchEndX = 0;
-
-    slider.parentElement.addEventListener(
-      "touchstart",
-      (e) => {
-        touchStartX = e.changedTouches[0].screenX;
-      },
-      { passive: true },
-    );
-
-    slider.parentElement.addEventListener(
-      "touchend",
-      (e) => {
-        touchEndX = e.changedTouches[0].screenX;
-        const diff = touchStartX - touchEndX;
-        if (Math.abs(diff) > 40) {
-          updateCarousel(diff > 0 ? currentIndex + 1 : currentIndex - 1);
-          resetAutoplay();
-        }
-      },
-      { passive: true },
-    );
-
-    // Initialize
-    updateCarousel(0);
-    startAutoplay();
-
-    // Pause autoplay on hover
-    const carouselEl = document.querySelector(".carousel");
-    carouselEl.addEventListener("mouseenter", () =>
-      clearInterval(autoplayInterval),
-    );
-    carouselEl.addEventListener("mouseleave", startAutoplay);
-
-    // ---- Testimonial Modal ----
-    const tModal = document.getElementById("testimonial-modal");
-    const tModalText = document.getElementById("modal-text");
-    const tModalAuthorInfo = document.getElementById("modal-author-info");
-    const tCloseBtn = document.getElementById("modal-close-btn");
-
-    const openTModal = (testimonialId) => {
-      const testimonial = testimonials[testimonialId];
-      if (!testimonial) return;
-      tModalText.textContent = testimonial.quote;
-      tModalAuthorInfo.innerHTML = `
-        <p><strong>${testimonial.author}</strong></p>
-        <p>${testimonial.title}</p>
-        <p>${testimonial.date}</p>
-      `;
-      openModal(tModal);
-    };
-
-    // Open via slide click or Read More button
-    slides.forEach((slide) => {
-      slide.addEventListener("click", (e) => {
-        // Don't open modal if clicking the Read More button (it handles its own click)
-        if (e.target.classList.contains("read-more-link")) {
-          openTModal(parseInt(slide.dataset.testimonialId));
-          return;
-        }
-        openTModal(parseInt(slide.dataset.testimonialId));
-      });
-
-      // Keyboard accessibility
-      slide.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openTModal(parseInt(slide.dataset.testimonialId));
-        }
-      });
-    });
-
-    tCloseBtn.addEventListener("click", () => closeModal(tModal));
-    tModal.addEventListener("click", (e) => {
-      if (e.target === tModal) closeModal(tModal);
-    });
-
-    // Global Escape key
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        if (tModal.classList.contains("show")) closeModal(tModal);
-      }
-    });
+const stagger=new WeakMap()
+const observer=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+    if(!isIntersecting)continue
+    observer.unobserve(target)
+    if(motion.enabled)target.animate([{opacity:.15,transform:'translateY(16px)'},{opacity:1,transform:'none'}],
+      {duration:440,delay:stagger.get(target)||0,easing:'cubic-bezier(.2,.7,.25,1)',fill:'backwards'})
   }
-});
+},{threshold:.03})
+function reveal(elements) {
+  Array.from(elements).forEach((el,i)=>{
+    stagger.set(el,el.matches('article')?(i%3)*60:0)
+    observer.observe(el)
+  })
+}
+
+function initNavigation(){
+  const toggle=$('#menuToggle')
+  function menu(open){
+    toggle.setAttribute('aria-expanded',String(open))
+    toggle.setAttribute('aria-label',open?'Close navigation':'Open navigation')
+    toggle.querySelector('path').setAttribute('d',open?'M5 5l14 14M5 19 19 5':'M3 8h18M3 16h18')
+  }
+  const isOpen=()=>toggle.getAttribute('aria-expanded')==='true'
+  toggle.onclick=()=>menu(!isOpen())
+  document.addEventListener('click',e=>{if(isOpen()&&!toggle.contains(e.target))menu(false)})
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&isOpen()){menu(false);toggle.focus()}
+  })
+  $('nav').addEventListener('focusout',e=>{
+    if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))menu(false)
+  })
+  compact.addEventListener('change',()=>menu(false))
+  const links=all('#sections a,.talk').map(a=>[a,$(a.hash)])
+  let scheduled=false,current
+  function paint(){
+    scheduled=false
+    const max=Math.max(1,document.documentElement.scrollHeight-innerHeight)
+    const progress=Math.min(1,Math.max(0,scrollY/max))
+    const active=progress>.999?links.at(-1)[0]:links.findLast(([,section])=>section.getBoundingClientRect().top<=Math.min(205,innerHeight*.35))?.[0]
+    if(active!==current){
+      current?.removeAttribute('aria-current')
+      active?.setAttribute('aria-current','location')
+      current=active
+    }
+    $('.progress').style.transform='scaleX('+progress+')'
+  }
+  function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(paint)}}
+  addEventListener('scroll',schedule,{passive:true})
+  new ResizeObserver(schedule).observe(document.body)
+  paint()
+}
+
+// Keep the existing dot wave behind the mobile portrait. Stop drawing off screen.
+function initHero(){
+  const canvas=$('.artwork canvas'), ctx=canvas.getContext('2d')
+  if(!ctx)return
+  const art=$('.artwork')
+  let w=0,h=0,time=0,last=0,frame,visible=false,mouseX=-500,mouseY=-500
+  function draw(){
+    const mobile=innerWidth<=760, base=h*(mobile?.81:.78)
+    ctx.clearRect(0,0,w,h)
+    for(let j=0;j<26;j++){
+      ctx.fillStyle=j%5?'#64fff4':'#9b9eff'
+      for(let x=mobile?0:w*.2;x<w;x+=mobile?5:7){
+        const u=x/w, f=j/26
+        let y=base+h*(.11*Math.sin(u*7+time+f*2)+.064*Math.cos(u*12-time*.7+f)+.22*f-.075)
+        const d=(x-mouseX)**2+(y-mouseY)**2
+        if(d<14400)y-=14*(1-d/14400)**2
+        ctx.globalAlpha=(mobile?.68:Math.min(1,u*u*1.85))*(.26+.56*Math.sin(f*3.14)**2)
+        const r=.8+1.35*Math.sin(j*74+x*65)**8
+        ctx.fillRect(x,y,r,r)
+      }
+    }
+    for(let i=1;i<125;i++){
+      const x=(.5+.5*Math.sin(i*89))*w, y=(.5+.47*Math.cos(i*133))*h+7*Math.sin(time+i)
+      if(!mobile&&x<w*.48 || Math.abs(x-w*(mobile?.5:.73))<(mobile?h*.29:w*.13)&&y<base-32)continue
+      ctx.globalAlpha=.46+.37*Math.sin(i+time)
+      ctx.fillStyle='#77faff'
+      ctx.fillRect(x,y,2,2)
+      if((mouseX-x)**2+(mouseY-y)**2<11000){
+        ctx.strokeStyle='#6ff5ff55';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(mouseX,mouseY);ctx.stroke()
+      }
+    }
+  }
+  function loop(now){
+    if(now-last>33){last=now;time+=.014;draw()}
+    frame=requestAnimationFrame(loop)
+  }
+  function reset(){
+    mouseX=mouseY=-500
+    art.style.removeProperty('--dx')
+    art.style.removeProperty('--dy')
+  }
+  function play(){
+    cancelAnimationFrame(frame)
+    const running=visible&&motion.enabled&&!document.hidden
+    $('.orbit').style.animationPlayState=running?'running':'paused'
+    if(running)frame=requestAnimationFrame(loop)
+    else reset()
+  }
+  new ResizeObserver(()=>{
+    w=canvas.clientWidth;h=canvas.clientHeight
+    const scale=Math.min(2,devicePixelRatio)
+    canvas.width=w*scale;canvas.height=h*scale
+    ctx.scale(scale,scale)
+    draw()
+  }).observe(canvas)
+  new IntersectionObserver(([e])=>{visible=e.isIntersecting;play()}).observe(art)
+  document.addEventListener('visibilitychange',play)
+  motion.onChange(play)
+  art.addEventListener('pointermove',e=>{
+    if(!motion.enabled||e.pointerType!=='mouse'||compact.matches)return
+    const b=canvas.getBoundingClientRect()
+    mouseX=e.clientX-b.left;mouseY=e.clientY-b.top
+    art.style.setProperty('--dx',((mouseX/w)-.73)*16+'px')
+    art.style.setProperty('--dy',((mouseY/h)-.5)*10+'px')
+  })
+  art.addEventListener('pointerleave',reset)
+}
+
+function initSkills(){
+  const groups=[
+    ['Programming','Python|SQL|C++','airline','Airline Route Mix','M8 6l-6 6 6 6m8-12 6 6-6 6m-3-15-2 18'],
+    ['Data analysis','pandas|NumPy|Excel|Statistics|Web scraping','segments','Segmentation','M3 5h18v14H3zM3 10h18M3 15h18M10 5v14'],
+    ['Visualization','Power BI|Tableau|Matplotlib|Seaborn|Data storytelling','airline','Route comparison','M4 21v-8h4v8zm6 0V7h4v14zm6 0V3h4v18z'],
+    ['Machine learning & AI','scikit-learn|Feature engineering|Classification|Regression|Computer vision|OpenCV','fraud','Model comparison','M12 6a2 2 0 1 0 0-4 2 2 0 1 0 0 4M4 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4M20 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4M12 6v6H4v5m8-5h8v5'],
+    ['Tools','Git|GitHub|Jupyter Notebook|Google Sheets|Report automation','fitvision','FitVision-AI','M6 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4M6 21a2 2 0 1 0 0-4 2 2 0 1 0 0 4M18 7a2 2 0 1 0 0-4 2 2 0 1 0 0 4M6 7v10M18 7q0 7-12 7']
+  ]
+  for(const [name,skills,id,project,path] of groups){
+    const row=document.createElement('div')
+    row.className='skillRow'
+    row.innerHTML=`<h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${name}</h3>
+      <div class="tags">${skills.split('|').map(s=>'<span>'+s+'</span>').join('')}</div>
+      <button class="textLink" data-study="${id}" aria-haspopup="dialog">${project} <svg aria-hidden="true"><use href="#arrow"/></svg></button>`
+    $('#skillsList').append(row)
+  }
+}
+
+// Preserve the three original published quotes.
+const testimonials = [
+  [
+    "Working with Usaid has been a pleasure — his clarity, attention to detail, and ability to turn messy data into clear insights make him a reliable go-to for analysis…",
+    "Umar Khan",
+    "Data Analyst"
+  ],
+  [
+    "Usaid's structured approach to data, clear communication, and strong analytical skills brought real clarity to our reporting. Would gladly work with him again…",
+    "Muhammad Arsalan",
+    "ML Engineer"
+  ],
+  [
+    "Usaid streamlined our reporting workflow, saving hours every week. His calm, skill, and reliability under pressure make him a standout data analyst on any team…",
+    "Hamdan Ahmad",
+    "Project Manager"
+  ]
+]
+function initReviews(){
+  const panel=$('.panel'),stack=$('#quotes'),steps=$('#steps'),control=$('#auto')
+  let current=0,auto=true,visible=false,hover=false,timer,start
+  testimonials.forEach(([quote,name],i)=>{
+    const text=document.createElement('blockquote')
+    text.textContent=quote
+    stack.append(text)
+    const key=document.createElement('button')
+    key.setAttribute('aria-label','Show testimonial from '+name)
+    key.onclick=()=>move(i-current)
+    steps.append(key)
+  })
+  function schedule(){
+    clearInterval(timer)
+    const playing=auto&&motion.enabled
+    control.hidden=!motion.enabled
+    playback(control,playing,'testimonials')
+    stack.setAttribute('aria-live',playing?'off':'polite')
+    if(playing&&visible&&!hover&&!document.hidden&&!$('#study').open){
+      timer=setInterval(()=>show(1),9500)
+    }
+  }
+  function show(delta) {
+    current=(current+delta+testimonials.length)%testimonials.length
+    const [,name,role]=testimonials[current]
+    $('#author').textContent=name
+    $('#role').textContent=role
+    $('#initial').textContent=name.split(' ').map(w=>w[0]).join('')
+    $('#counter').textContent='0'+(current+1)+' / 0'+testimonials.length
+    Array.from(stack.children).forEach((el,i)=>{
+      el.setAttribute('aria-hidden',i!==current)
+      steps.children[i].setAttribute('aria-current',i===current)
+    })
+    if(delta&&motion.enabled){
+      for(const el of [stack.children[current],$('.person')]){
+        el.getAnimations().forEach(a=>a.cancel())
+        el.animate([{opacity:0,transform:'translateX('+Math.sign(delta)*17+'px)'},{opacity:1,transform:'none'}],{duration:340,easing:'ease-out'})
+      }
+    }
+  }
+  function move(delta){auto=false;schedule();show(delta)}
+  $('#prev').onclick=()=>move(-1)
+  $('#next').onclick=()=>move(1)
+  control.onclick=()=>{auto=!auto;schedule()}
+  panel.onkeydown=e=>{
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+  }
+  panel.onpointerdown=e=>{if(e.pointerType==='touch'&&!e.target.closest('button'))start=[e.clientX,e.clientY]}
+  panel.onpointerup=e=>{
+    if(!start)return
+    const dx=start[0]-e.clientX,dy=start[1]-e.clientY
+    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))move(Math.sign(dx))
+    start=null
+  }
+  panel.onpointercancel=()=>start=null
+  panel.onmouseenter=()=>{hover=true;schedule()}
+  panel.onmouseleave=()=>{hover=false;schedule()}
+  panel.onfocusin=e=>{if(e.target!==control){auto=false;schedule()}}
+  new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()},{threshold:.25}).observe(panel)
+  new MutationObserver(schedule).observe($('#study'),{attributeFilter:['open']})
+  document.addEventListener('visibilitychange',schedule)
+  motion.onChange(schedule)
+  show(0)
+  schedule()
+}
+
+function initContact(){
+  const email=$('#email'), status=$('#feedback')
+  $('#year').textContent=new Date().getFullYear()
+  let timer
+  $('#copy').onclick=async()=>{
+    const address=email.getAttribute('href').slice(7)
+    clearTimeout(timer)
+    try{
+      await navigator.clipboard.writeText(address)
+      status.textContent='Email address copied.'
+    }catch{
+      const range=document.createRange()
+      range.selectNodeContents(email.firstChild)
+      const selection=window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      status.textContent=document.execCommand('copy')?'Email address copied.':'Address selected. Use Copy to save it.'
+    }
+    timer=setTimeout(()=>status.textContent='',4000)
+  }
+}
+initNavigation()
+initHero()
+initGallery(reveal)
+initSkills()
+initStats(motion)
+initReviews()
+initContact()
+reveal(all('section h2,.timeline>div,.skillRow,.bio,.degree'))
+

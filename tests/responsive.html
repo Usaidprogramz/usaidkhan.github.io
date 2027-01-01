@@ -19,12 +19,12 @@
     <option>320 × 568</option><option>360 × 800</option><option>375 × 667</option>
     <option selected>390 × 844</option><option>430 × 932</option>
     <option>600 × 900</option><option>768 × 1024</option><option>844 × 390</option>
-    <option>1024 × 768</option><option>1280 × 800</option>
+    <option>1024 × 768</option><option>1280 × 800</option><option>1440 × 900</option>
   </select></label>
   <label>Section <select id="section">
     <option value="top">Home</option><option value="work">Projects</option>
-    <option value="github">GitHub</option><option value="about">About</option>
-    <option value="experience">Experience</option><option value="reviews">Testimonials</option>
+    <option value="archive">Archive</option><option value="about">About</option><option value="skills">Skills</option>
+    <option value="experience">Experience</option><option value="github">GitHub</option><option value="reviews">Testimonials</option>
     <option value="contact">Contact</option>
   </select></label>
   <button id="run">Check all widths</button>
@@ -57,9 +57,19 @@
     if (d.documentElement.scrollWidth > d.documentElement.clientWidth + 1) issues.push('horizontal overflow')
     if (!d.querySelector('nav a[href="#work"]').offsetWidth && !d.querySelector('nav button')?.offsetWidth) issues.push('missing menu')
     if (!d.querySelector('header img').naturalWidth) issues.push('missing portrait')
-    if (!d.querySelector('article')) issues.push('empty gallery')
+    if (d.querySelectorAll('#featured article').length !== 4) issues.push('featured project count')
+    if (!d.querySelector('#gallery article') && d.querySelector('#empty')?.hidden) issues.push('empty archive')
+    for (const cover of d.querySelectorAll('.cover')) {
+      const box = cover.getBoundingClientRect()
+      if (Math.abs(box.width - box.height * 16/9) > 2) { issues.push('thumbnail ratio'); break }
+    }
+    const activeLinks = [...d.querySelectorAll('article a')]
+    if (activeLinks.some(link => link.hostname !== 'github.com')) issues.push('external project action')
+    if (d.querySelector('h1').scrollWidth > d.querySelector('.intro').clientWidth + 1) issues.push('name exceeds intro')
+    const clipped = [...d.querySelectorAll('.copy, .links, .actions, .ghBox, .timeline, .panel')].some(el=>el.scrollWidth>el.clientWidth+1)
+    if (clipped) issues.push('clipped content')
     if (frame.contentWindow.matchMedia('(max-width:760px)').matches) {
-      const targets = d.querySelectorAll('nav a, nav button, .actions a, #filters button, #split button, .links a, #contact a, footer a')
+      const targets = d.querySelectorAll('nav a, nav button, .actions a, #filters button, .links button, .links a, #contact a, #copy, footer a')
       const small = [...targets].filter(el => el.offsetWidth && (el.offsetHeight < 44 || el.offsetWidth < 44))
       if (small.length) issues.push(small.length+' small tap targets')
     }

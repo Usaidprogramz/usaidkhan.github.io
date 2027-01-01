@@ -66,7 +66,12 @@ function initNavigation(){
     scheduled=false
     const max=Math.max(1,document.documentElement.scrollHeight-innerHeight)
     const progress=Math.min(1,Math.max(0,scrollY/max))
-    const active=progress>.999?links.at(-1)[0]:links.findLast(([,section])=>section.getBoundingClientRect().top<=Math.min(205,innerHeight*.35))?.[0]
+    const threshold=Math.min(205,innerHeight*.35)
+    let active
+    for(const [link,section] of links){
+      if(progress<=.999 && section.getBoundingClientRect().top>threshold)break
+      active=link
+    }
     if(active!==current){
       current?.removeAttribute('aria-current')
       active?.setAttribute('aria-current','location')

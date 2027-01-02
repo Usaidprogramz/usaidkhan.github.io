@@ -73,6 +73,10 @@
         d.querySelectorAll('#quotes blockquote[aria-hidden=false]').length !== 1 ||
         d.querySelectorAll('#steps button[aria-current=true]').length !== 1 ||
         steps[current]?.getAttribute('aria-current') !== 'true') issues.push('testimonial selection')
+    const reviewTop = d.getElementById('reviews').getBoundingClientRect().top
+    const controlsBottom = d.querySelector('.reviewBottom').getBoundingClientRect().bottom
+    const stickyOffset = parseFloat(getComputedStyle(d.documentElement).scrollPaddingTop) || 0
+    if (controlsBottom - reviewTop + stickyOffset > frame.clientHeight) issues.push('testimonial controls below fold')
     const clipped = [...d.querySelectorAll('.copy, .links, .actions, .ghBox, .timeline, .panel')].some(el=>el.scrollWidth>el.clientWidth+1)
     if (clipped) issues.push('clipped content')
     if (frame.contentWindow.matchMedia('(max-width:760px)').matches) {

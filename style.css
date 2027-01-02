@@ -174,11 +174,13 @@ figcaption{text-align:center}
 .timeline li::marker{color:#618897}
 .ghBox,.panel{background:var(--surface);padding:clamp(20px,3.2vw,48px);border:1px solid var(--line);border-radius:22px}
 #metrics,#langs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:19px;color:#bdcdda}
-#metrics{min-height:88px}
+/* Reserve the final row heights before the activity request completes so
+   navigation to #reviews stays aligned while the statistics load. */
+#metrics{min-height:clamp(88px,4.2vw + 1.55em,95px)}
 #metrics b{display:block;color:var(--mint);font-size:clamp(32px,3.5vw,58px);letter-spacing:-.055em;line-height:1.2;font-variant-numeric:tabular-nums}
 .ghScroll{overflow-x:auto;scrollbar-color:#345762 transparent;overscroll-behavior-x:contain;margin-top:17px}
 #calendar{width:100%;min-width:690px;aspect-ratio:1140/213;max-width:none;border-radius:8px}
-.ghFoot{justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-top:9px}
+.ghFoot{justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-top:9px;min-height:44px}
 .languages{border-top:1px solid var(--line);margin-top:17px;padding-top:23px}
 .languages h3{font-size:23px}
 .languages p{font-size:15px;margin-top:7px}
@@ -297,7 +299,7 @@ footer a:last-child{margin-left:18px;padding-right:0}
   .skillRow .tags span{font-size:13px}
   .timeline>div{padding-bottom:25px}
   #langs{grid-template-columns:1fr;min-height:200px}
-  #metrics{font-size:14px;line-height:1.3;min-height:135px}
+  #metrics{font-size:14px;line-height:1.3;min-height:153px}
   #metrics b{font-size:33px}
   .ghFoot{gap:3px}
   .panel{padding:18px}
@@ -329,6 +331,9 @@ footer a:last-child{margin-left:18px;padding-right:0}
 @supports not (height:1svh){
   @media(max-width:760px){.artwork{--size:min(65vw,30vh,290px)}}
   @media(max-height:720px) and (max-width:760px){.artwork{--size:clamp(132px,27vh,190px)}}
+}
+@media(max-width:375px){
+  .ghFoot{min-height:69px}
 }
 @media(max-width:365px){
   .eyebrow{font-size:10px}

@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary">
   <link rel="preload" href="assets/space.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/profile-portrait-480.jpg" as="image">
-  <link rel="stylesheet" href="style.css?v=20270101b">
+  <link rel="stylesheet" href="style.css?v=20270102a">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Person","name":"Muhammad Usaid","jobTitle":"Junior Data Analyst",
    "url":"https://usaidprogramz.github.io/usaidkhan.github.io/","image":"https://usaidprogramz.github.io/usaidkhan.github.io/assets/profile-portrait-480.jpg",
@@ -25,7 +25,7 @@
    "knowsAbout":["Data analytics","Python","SQL","Power BI","Machine learning"],
    "sameAs":["https://github.com/Usaidprogramz","https://www.linkedin.com/in/muhammad-usaid-analyst/"]}
   </script>
-  <script type="module" src="script.js?v=20270101b"></script>
+  <script type="module" src="script.js?v=20270102a"></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -141,14 +141,22 @@
     </section>
     <section id="reviews" class="wrap" aria-label="Testimonials">
       <div class="eyebrow">06 / Testimonials</div>
-      <div class="panel" role="region" aria-label="Testimonials carousel" tabindex="0">
-        <div class="row spread"><svg class="mark" viewBox="0 0 62 44" aria-hidden="true"><path fill="currentColor" stroke="none" d="M0 44V30Q0 7 25 0v10Q12 16 13 25H26v19ZM34 44V30Q34 7 59 0v10Q46 16 47 25H60v19Z"/></svg><span id="counter"></span></div>
-        <div id="quotes" aria-live="off"></div>
+      <div class="panel" role="region" aria-label="Testimonials carousel" aria-keyshortcuts="ArrowLeft ArrowRight" tabindex="0">
+        <div class="row spread">
+          <svg class="mark" viewBox="0 0 62 44" aria-hidden="true"><path fill="currentColor" stroke="none" d="M0 44V30Q0 7 25 0v10Q12 16 13 25H26v19ZM34 44V30Q34 7 59 0v10Q46 16 47 25H60v19Z"/></svg>
+          <div class="row">
+            <span id="counter"></span>
+            <button class="round" id="auto" aria-label="Pause testimonials" aria-controls="quotes">
+              <svg class="clock" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21" pathLength="100"/></svg>
+              <svg aria-hidden="true"><use href="#pause"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="quotes" aria-live="off" aria-atomic="true"></div>
         <div class="row spread reviewBottom"><div class="row person"><span id="initial" aria-hidden="true"></span><div><strong id="author"></strong><div id="role"></div></div></div>
-          <div class="row controls"><div id="steps" class="row"></div>
-            <button class="round" id="auto" aria-label="Pause testimonials"><svg aria-hidden="true"><use href="#pause"/></svg></button>
-            <button class="round" id="prev" aria-label="Previous testimonial"><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg></button>
-            <button class="round" id="next" aria-label="Next testimonial"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <div class="row controls"><div id="steps" class="row" role="group" aria-label="Choose a testimonial"></div>
+            <button class="round" id="prev" aria-label="Previous testimonial" aria-controls="quotes"><svg class="reverse" aria-hidden="true"><use href="#arrow"/></svg></button>
+            <button class="round" id="next" aria-label="Next testimonial" aria-controls="quotes"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
           </div>
         </div>
       </div>

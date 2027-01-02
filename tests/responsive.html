@@ -66,10 +66,17 @@
     const activeLinks = [...d.querySelectorAll('article a')]
     if (activeLinks.some(link => link.hostname !== 'github.com')) issues.push('external project action')
     if (d.querySelector('h1').scrollWidth > d.querySelector('.intro').clientWidth + 1) issues.push('name exceeds intro')
+    const quotes = d.querySelectorAll('#quotes blockquote')
+    const current = [...quotes].findIndex(q => q.getAttribute('aria-hidden') === 'false')
+    const steps = d.querySelectorAll('#steps button')
+    if (!quotes.length || quotes.length !== steps.length ||
+        d.querySelectorAll('#quotes blockquote[aria-hidden=false]').length !== 1 ||
+        d.querySelectorAll('#steps button[aria-current=true]').length !== 1 ||
+        steps[current]?.getAttribute('aria-current') !== 'true') issues.push('testimonial selection')
     const clipped = [...d.querySelectorAll('.copy, .links, .actions, .ghBox, .timeline, .panel')].some(el=>el.scrollWidth>el.clientWidth+1)
     if (clipped) issues.push('clipped content')
     if (frame.contentWindow.matchMedia('(max-width:760px)').matches) {
-      const targets = d.querySelectorAll('nav a, nav button, .actions a, #filters button, .links button, .links a, #contact a, #copy, footer a')
+      const targets = d.querySelectorAll('nav a, nav button, .actions a, #filters button, .links button, .links a, #reviews button, #contact a, #copy, footer a')
       const small = [...targets].filter(el => el.offsetWidth && (el.offsetHeight < 44 || el.offsetWidth < 44))
       if (small.length) issues.push(small.length+' small tap targets')
     }

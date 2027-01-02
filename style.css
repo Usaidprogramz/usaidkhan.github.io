@@ -14,7 +14,7 @@ body,h1,h2,h3,p,blockquote,figure{margin:0}
 .row>*,.grid>*,.split>*{min-width:0}
 button,a,input{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:#56ead722}
 button,a{border:none;background:none;text-decoration:none;cursor:pointer;padding:0;transition:color .2s,background-color .2s,border-color .2s,transform .2s,box-shadow .2s}
-button:hover,a:hover,em,.textLink{color:var(--mint)}
+em,.textLink{color:var(--mint)}
 a:focus-visible,button:focus-visible,:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
 button:disabled{cursor:default}
 svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
@@ -30,12 +30,10 @@ h3{font-size:clamp(23px,2.1vw,32px)}
   display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:10px;font-size:15px;font-weight:600
 }
 .btn,.round,.choice button,#filters button{border:1px solid #384c5a;border-radius:32px;padding:10px 20px}
-.btn:hover,.round:hover,.choice button:hover,#filters button:hover{border-color:var(--mint)}
-.btn svg,.textLink svg{width:17px;transition:transform .22s}
+.btn svg,.textLink svg{width:17px}
+.btn svg,.textLink svg,.presence svg,.controls svg{transition:transform .22s}
 .round{padding:0;width:44px;flex:none}
 .fill,.choice [aria-pressed=true],#filters [aria-pressed=true]{background:var(--mint);color:#031a20;border-color:var(--mint)}
-.fill:hover{background:#aafff8;color:#031a20}
-.btn:active,.round:active{transform:scale(.97)}
 .skip{position:fixed;left:12px;top:-100px;background:var(--mint);color:var(--bg);z-index:20;padding:10px 19px}
 .skip:focus{top:10px}
 section{padding-block:clamp(58px,6.3vw,100px);border-top:1px solid var(--line)}
@@ -49,8 +47,8 @@ nav{position:sticky;top:0;z-index:10;background:#070b10ed;backdrop-filter:blur(1
 #sections{display:flex;gap:clamp(18px,2.35vw,40px);align-items:center}
 #sections a{display:flex;align-items:center;min-height:44px;position:relative;color:#bdcbd8;font-size:15px}
 #sections a:after{content:"";position:absolute;bottom:2px;width:100%;height:2px;background:var(--mint);transform:scaleX(0);transform-origin:left;transition:transform .24s}
-#sections a:is([aria-current],:hover){color:var(--mint)}
-#sections a:is([aria-current],:hover):after{transform:scaleX(1)}
+#sections a:is([aria-current],:focus-visible){color:var(--mint)}
+#sections a:is([aria-current],:focus-visible):after{transform:scaleX(1)}
 #menuToggle{display:none}
 .progress{position:absolute;inset:auto 0 -1px;height:2px;background:linear-gradient(90deg,var(--mint),var(--blue));transform-origin:left;transform:scaleX(0)}
 .talk{color:var(--mint);border-color:#447277;background:#10242a}
@@ -67,7 +65,6 @@ h1 em{font-size:1.18em;background:linear-gradient(109deg,#a6fff3,#54ebe5 48%,#81
 .actions .btn,.contactActions .btn{min-height:50px;padding-inline:24px}
 .presence{gap:0;margin:16px 0 0 -10px}
 .presence a{width:44px;color:var(--muted)}
-.presence a:hover{color:var(--mint)}
 .presence svg{width:21px;height:21px}
 .available{display:flex;align-items:center;margin-left:12px;padding-left:21px;border-left:1px solid #364554;gap:10px;color:#c1d3db;font-size:14px}
 .available:before{content:"";display:block;width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px #72f6ef10}
@@ -88,7 +85,7 @@ h1 em{font-size:1.18em;background:linear-gradient(109deg,#a6fff3,#54ebe5 48%,#81
 
 /* Project cards and full catalogue */
 .grid,.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-article{display:flex;flex-direction:column;min-width:0;border-radius:21px;background:var(--surface);border:1px solid var(--line);overflow:hidden;transition:border-color .25s,box-shadow .3s,transform .28s;overflow-wrap:anywhere}
+article{display:flex;flex-direction:column;min-width:0;border-radius:21px;background:var(--surface);border:1px solid var(--line);overflow:hidden;overflow-wrap:anywhere}
 .cover{aspect-ratio:16/9;background:#091119;overflow:hidden;position:relative;flex:none;width:100%}
 .cover img{width:100%;height:100%;object-fit:contain;transition:transform .55s}
 .cover .placeholder{height:100%;display:grid;place-items:center;text-align:center;padding:15px;background:repeating-radial-gradient(ellipse at 75% 150%,transparent 0 7px,hsl(var(--hue) 70% 60% / .15) 8px 9px),#0d1c2b;font-weight:600}
@@ -127,12 +124,6 @@ input::placeholder{color:#9daebd}
 .modules{margin:16px 0 0}
 .modules .choice button{font-size:13px;padding:6px 12px}
 .modules p{margin-top:10px}
-@media(hover:hover){
-  article:hover,article:focus-within{border-color:#427079;transform:translateY(-4px);box-shadow:0 14px 32px #0003}
-  article:hover .cover img{transform:scale(1.023)}
-  .btn:hover,.round:hover{transform:translateY(-2px);box-shadow:0 6px 24px #42ffe511}
-  .textLink:hover svg,.btn:hover svg{transform:translateX(2px)}
-}
 
 /* Native case study dialog */
 html:has(dialog[open]){overflow:hidden}
@@ -172,8 +163,7 @@ figcaption{text-align:center}
 .skillRow{display:grid;grid-template-columns:23% 1fr auto;gap:18px;align-items:center;border-top:1px solid var(--line);padding:21px 0}
 .skillRow h3{display:flex;align-items:center;gap:12px;font-size:19px;letter-spacing:-.025em}
 .skillRow .tags{margin:0}
-.skillRow .tags span{transition:color .22s,border-color .22s;background:none;font-size:14px}
-.skillRow .tags span:hover{color:var(--mint);border-color:#427779}
+.skillRow .tags span{transition:color .22s,border-color .22s,background-color .22s;background:none;font-size:14px}
 .skillRow .textLink{font-weight:500;font-size:14px}
 .timeline>div{position:relative;padding:0 0 35px 30px;margin-left:6px;border-left:1px solid #31505e}
 .timeline>div:last-child{border:0;padding-bottom:0}
@@ -198,17 +188,21 @@ figcaption{text-align:center}
 #langs div:before{content:"";width:10px;height:10px;border-radius:50%;background:var(--code)}
 #langs b{margin-left:auto;color:var(--code)}
 .panel{margin-top:22px;background:radial-gradient(ellipse at 100% 0,#12313d88,transparent 67%),var(--surface);touch-action:pan-y pinch-zoom}
-.mark{width:50px;height:36px;color:var(--mint)}
+.mark{width:50px;height:36px;color:var(--mint);transition:transform .32s}
+#auto{position:relative;color:var(--mint)}
+#auto .clock{position:absolute;width:44px;height:44px;inset:-1px;transform:rotate(-90deg);pointer-events:none}
+.clock circle{stroke-dasharray:100;stroke-dashoffset:100;stroke-linecap:butt;stroke:var(--mint)}
 #quotes{display:grid}
 blockquote{grid-area:1/1;font-size:clamp(22px,2.4vw,37px);max-width:50ch;margin:24px 0 34px;line-height:1.4;letter-spacing:-.033em}
 blockquote[aria-hidden=true]{visibility:hidden}
-#initial{display:grid;place-items:center;width:49px;aspect-ratio:1;border-radius:50%;border:1px solid #355465;background:#152b39;color:var(--mint)}
+#initial{display:grid;place-items:center;width:49px;aspect-ratio:1;border-radius:50%;border:1px solid #38646f;background:linear-gradient(135deg,#154149,#192739);color:var(--mint);font-weight:600}
+#author{font-size:17px;font-weight:600}
 #role{font-size:14px;color:var(--muted)}
 .controls,#steps{gap:8px}
 #steps{margin-right:10px;gap:0}
-#steps button{width:44px;height:44px;padding:4px}
-#steps button:after{content:"";display:block;height:3px;border-radius:6px;background:#395360}
-#steps [aria-current=true]:after{background:var(--mint)}
+#steps button{width:44px;height:44px;padding:4px;border-radius:10px}
+#steps button:after{content:"";display:block;height:4px;border-radius:6px;background:#4b6571;transition:background-color .2s}
+#steps button[aria-current=true]:after{background:var(--mint)}
 #contact{padding-bottom:clamp(42px,5vw,80px)}
 #contact h2{font-size:clamp(46px,7.6vw,116px);letter-spacing:-.073em;margin-bottom:20px}
 #contact p{font-size:clamp(17px,1.5vw,21px);max-width:51ch}
@@ -310,8 +304,7 @@ footer a:last-child{margin-left:18px;padding-right:0}
   blockquote{font-size:clamp(19px,5vw,24px)}
   .mark{width:41px;height:32px}
   .controls{gap:6px;width:100%;margin-top:10px}
-  #steps{margin-right:auto;flex:1;max-width:132px}
-  #steps button{width:100%}
+  #steps{margin-right:auto}
   #contact h2{font-size:clamp(43px,13vw,69px);max-width:11ch;line-height:1.02}
   .contactActions{gap:8px}
   .contactActions .btn{font-size:clamp(13px,3.7vw,16px);padding:8px 6px;gap:5px}
@@ -353,13 +346,59 @@ footer a:last-child{margin-left:18px;padding-right:0}
   #gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
   .strip .wrap{grid-template-columns:repeat(3,auto)}
 }
+/* Keep the hit boxes stable. The edge, artwork and icons provide feedback. */
+article,.panel{position:relative;transition:background-color .25s,border-color .25s,box-shadow .3s}
+article::before,.panel::before{
+  content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(320px circle at var(--spot,50% 0%),#78ffef12,transparent);
+  opacity:0;transition:opacity .24s
+}
+.copy h3,.copy h4,.brand img{transition:color .22s,filter .22s}
+.artwork img{transition:transform .2s ease-out}
+.textLink,.stats a,.links a,footer a{position:relative}
+:is(.textLink,.stats a,.links a,footer a)::after{
+  content:"";position:absolute;bottom:6px;left:0;right:0;height:1px;
+  background:currentColor;transform-origin:left;transform:scaleX(0);transition:transform .22s
+}
+:is(article,.panel):has(:focus-visible),.search:focus-within input{border-color:#58c9c6}
+:is(button,a):active{filter:brightness(.84)}
+:is(.btn,.round,.choice button,#filters button):active{border-color:var(--mint);box-shadow:inset 0 0 0 2px #94fff34d}
+#steps button:active:after{background:#c4fffa}
+
+@media(hover:hover) and (pointer:fine){
+  .brand:hover img{filter:brightness(1.15) drop-shadow(0 0 7px #59ffeb4f)}
+  #sections a:hover,.presence a:hover,footer a:hover,.links a:hover{color:var(--mint)}
+  #sections a:hover:after,:is(.textLink,.stats a,.links a,footer a):hover::after{transform:scaleX(1)}
+  .textLink:hover,.stats a:hover,#gallery .links a:hover{color:#bdfff6}
+  .btn:hover,.round:hover,.links .btn:hover,.talk[aria-current]:hover,#motion:hover{
+    color:#c9fffa;background-color:#193b43;border-color:var(--mint);box-shadow:0 5px 18px #42ffe516
+  }
+  .fill:hover,.controls .round:hover{background-color:#98fff6;border-color:#98fff6;color:#04161a}
+  #filters button:not([aria-pressed=true]):hover,.choice button:not([aria-pressed=true]):hover,
+  .skillRow .tags span:hover{border-color:#56b8b6;background-color:#123038;color:#98fff6}
+  .search:hover input{border-color:#539b9e}
+  article:hover,.panel:hover{border-color:#52b9b7;box-shadow:0 12px 30px #0004,0 0 22px #50edee0d}
+  article:hover{background-color:#0f1c26}
+  article:hover :is(h3,h4){color:#acfff6}
+  #steps button:hover:after{background:#a2fff8}
+  #steps button:hover{background-color:#76ffec0c}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  html:not(.paused) :is(article,.panel):hover::before{opacity:1}
+  html:not(.paused) article:hover .cover img{transform:scale(1.045)}
+  html:not(.paused) .panel:hover .mark{transform:translateY(-3px) rotate(-4deg)}
+  html:not(.paused) .presence a:hover svg{transform:translateY(-2px)}
+  html:not(.paused) :is(.links .btn,.bio .textLink,.skillRow .textLink,#next):hover svg{transform:translateX(3px)}
+  html:not(.paused) #prev:hover svg{transform:translateX(3px)}
+  html:not(.paused) :is(.actions .btn,.sectionHead .textLink,#showMore,.contactActions [download]):hover svg{transform:translateY(2px)}
+  html:not(.paused) .talk:hover svg{transform:translate(2px,-2px)}
+}
+
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
-  article:hover,article:hover .cover img,article:focus-within,.btn:hover,.round:hover,.btn:hover svg,.textLink:hover svg{transform:none}
 }
 html.paused{scroll-behavior:auto}
 .paused *,.paused *:before,.paused *:after{animation-play-state:paused!important;transition:none!important}
-.paused article:hover,.paused article:hover .cover img,.paused .btn:hover,.paused .round:hover,.paused article:focus-within{transform:none}
 .paused #sections{animation:none!important}
 .talk[aria-current]{background:#183f44;border-color:var(--mint)}

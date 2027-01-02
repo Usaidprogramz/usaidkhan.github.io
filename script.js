@@ -171,6 +171,27 @@ function initSkills(){
   }
 }
 
+// A single pointer listener also covers cards added by search and Show more.
+// Keep the hit area still and update the highlight at most once per frame.
+function initHighlights(){
+  const fine=matchMedia('(hover:hover) and (pointer:fine)')
+  let target,x,y,frame
+  function paint(){
+    frame=null
+    if(!target?.isConnected || !motion.enabled)return
+    const rect=target.getBoundingClientRect()
+    target.style.setProperty('--spot', (x-rect.left)+'px '+(y-rect.top)+'px')
+  }
+  document.addEventListener('pointermove',event=>{
+    if(event.pointerType!=='mouse' || !fine.matches || !motion.enabled)return
+    target=event.target.closest('article, .panel')
+    if(!target)return
+    x=event.clientX
+    y=event.clientY
+    if(!frame)frame=requestAnimationFrame(paint)
+  },{passive:true})
+}
+
 // Preserve the three original published quotes.
 const testimonials = [
   [
@@ -190,69 +211,100 @@ const testimonials = [
   ]
 ]
 function initReviews(){
-  const panel=$('.panel'),stack=$('#quotes'),steps=$('#steps'),control=$('#auto')
-  let current=0,auto=true,visible=false,hover=false,timer,start
+  const panel=$('.panel'), stack=$('#quotes'), steps=$('#steps'), control=$('#auto')
+  const ring=control.querySelector('circle'), study=$('#study')
+  const duration=9500
+  let current=0, auto=true, visible=false, timer, progress, press=null
+
   testimonials.forEach(([quote,name],i)=>{
     const text=document.createElement('blockquote')
     text.textContent=quote
     stack.append(text)
     const key=document.createElement('button')
     key.setAttribute('aria-label','Show testimonial from '+name)
+    key.setAttribute('aria-controls','quotes')
     key.onclick=()=>move(i-current)
     steps.append(key)
   })
-  function schedule(){
-    clearInterval(timer)
-    const playing=auto&&motion.enabled
-    control.hidden=!motion.enabled
-    playback(control,playing,'testimonials')
-    stack.setAttribute('aria-live',playing?'off':'polite')
-    if(playing&&visible&&!hover&&!document.hidden&&!$('#study').open){
-      timer=setInterval(()=>show(1),9500)
-    }
+
+  // Only the playback button changes the visitor's autoplay choice. Never
+  // advance behind a dialog, in a background tab or during a press/swipe.
+  function canPlay(){
+    return auto && motion.enabled && visible && !document.hidden && !study.open && !press
   }
-  function show(delta) {
+  function stopClock(){
+    clearTimeout(timer)
+    progress?.cancel()
+  }
+  function schedule(){
+    stopClock()
+    control.hidden=!motion.enabled
+    playback(control,auto && motion.enabled,'testimonials')
+    if(!canPlay())return
+    progress=ring.animate([{strokeDashoffset:'100'},{strokeDashoffset:'0'}],duration)
+    timer=setTimeout(()=>{
+      if(canPlay())move(1,false)
+    },duration)
+  }
+  function move(delta,manual=true){
     current=(current+delta+testimonials.length)%testimonials.length
     const [,name,role]=testimonials[current]
+    stack.setAttribute('aria-live',manual?'polite':'off')
     $('#author').textContent=name
     $('#role').textContent=role
     $('#initial').textContent=name.split(' ').map(w=>w[0]).join('')
-    $('#counter').textContent='0'+(current+1)+' / 0'+testimonials.length
+    $('#counter').textContent=String(current+1).padStart(2,'0')+' / '+String(testimonials.length).padStart(2,'0')
     Array.from(stack.children).forEach((el,i)=>{
       el.setAttribute('aria-hidden',i!==current)
       steps.children[i].setAttribute('aria-current',i===current)
     })
-    if(delta&&motion.enabled){
+    if(delta && motion.enabled){
       for(const el of [stack.children[current],$('.person')]){
         el.getAnimations().forEach(a=>a.cancel())
-        el.animate([{opacity:0,transform:'translateX('+Math.sign(delta)*17+'px)'},{opacity:1,transform:'none'}],{duration:340,easing:'ease-out'})
+        el.animate([{opacity:.2,transform:'translateX('+Math.sign(delta)*14+'px)'},{opacity:1,transform:'none'}],
+          {duration:320,easing:'cubic-bezier(.2,.75,.25,1)'})
       }
     }
+    // Manual navigation starts a fresh reading interval even at the end of a slide.
+    schedule()
   }
-  function move(delta){auto=false;schedule();show(delta)}
   $('#prev').onclick=()=>move(-1)
   $('#next').onclick=()=>move(1)
   control.onclick=()=>{auto=!auto;schedule()}
   panel.onkeydown=e=>{
-    if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+    if(e.altKey || e.ctrlKey || e.metaKey)return
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault()
+      if(!e.repeat)move(e.key==='ArrowRight'?1:-1)
+    }else if(e.key==='Enter' && e.repeat)e.preventDefault()
   }
-  panel.onpointerdown=e=>{if(e.pointerType==='touch'&&!e.target.closest('button'))start=[e.clientX,e.clientY]}
-  panel.onpointerup=e=>{
-    if(!start)return
-    const dx=start[0]-e.clientX,dy=start[1]-e.clientY
-    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))move(Math.sign(dx))
-    start=null
+
+  panel.onpointerdown=e=>{
+    if(!e.isPrimary || e.button!==0)return
+    press={id:e.pointerId,x:e.clientX,y:e.clientY,swipe:e.pointerType==='touch' && !e.target.closest('button')}
+    stopClock()
   }
-  panel.onpointercancel=()=>start=null
-  panel.onmouseenter=()=>{hover=true;schedule()}
-  panel.onmouseleave=()=>{hover=false;schedule()}
-  panel.onfocusin=e=>{if(e.target!==control){auto=false;schedule()}}
-  new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()},{threshold:.25}).observe(panel)
-  new MutationObserver(schedule).observe($('#study'),{attributeFilter:['open']})
-  document.addEventListener('visibilitychange',schedule)
+  function release(e){
+    if(!press || e.pointerId!==press.id)return
+    const {x,y,swipe}=press
+    press=null
+    const dx=x-e.clientX, dy=y-e.clientY
+    if(e.type==='pointerup' && swipe && Math.abs(dx)>45 && Math.abs(dx)>1.3*Math.abs(dy)){
+      move(Math.sign(dx))
+    }else schedule()
+  }
+  // A release outside the card must not strand its timer.
+  window.addEventListener('pointerup',release,true)
+  window.addEventListener('pointercancel',release,true)
+  window.addEventListener('blur',()=>{if(press){press=null;schedule()}})
+  new IntersectionObserver(([entry])=>{
+    const inView=entry.isIntersecting && entry.intersectionRatio>=.25
+    if(visible!==inView){visible=inView;schedule()}
+  },{threshold:.25}).observe(panel)
+  new MutationObserver(schedule).observe(study,{attributeFilter:['open']})
+  document.addEventListener('visibilitychange',()=>{press=null;schedule()})
   motion.onChange(schedule)
-  show(0)
-  schedule()
+  move(0,false)
 }
 
 function initContact(){
@@ -279,6 +331,7 @@ function initContact(){
 initNavigation()
 initHero()
 initGallery(reveal)
+initHighlights()
 initSkills()
 initStats(motion)
 initReviews()

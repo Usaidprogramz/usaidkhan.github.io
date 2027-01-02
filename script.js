@@ -171,6 +171,24 @@ function initSkills(){
   }
 }
 
+// Wipe the dark lettering in with the light fill. The real label stays
+// readable throughout the transition and is the only accessible name.
+function initButtonEffects(){
+  for(const button of all('.btn:not(.fill), .controls .round')){
+    const face=document.createElement('span')
+    face.className='sweep'
+    face.setAttribute('aria-hidden','true')
+    const caption=button.textContent.trim()
+    if(caption)face.dataset.caption=caption
+    const icon=button.querySelector('svg')
+    if(icon){
+      if(button.firstChild===icon)face.classList.add('iconFirst')
+      face.append(icon.cloneNode(true))
+    }
+    button.append(face)
+  }
+}
+
 // A single pointer listener also covers cards added by search and Show more.
 // Keep the hit area still and update the highlight at most once per frame.
 function initHighlights(){
@@ -331,6 +349,7 @@ function initContact(){
 initNavigation()
 initHero()
 initGallery(reveal)
+initButtonEffects()
 initHighlights()
 initSkills()
 initStats(motion)
